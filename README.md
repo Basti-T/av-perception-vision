@@ -1,1 +1,34 @@
 # av-perception-vision
+
+Learning projects on perception for autonomous vehicles: how cameras see the road, how models are trained and evaluated, and how detections are measured.
+
+The repository is built step by step. Each topic gets its own folder with code, tests, and a README that explains the method, the usage, and the results.
+
+## Topics
+
+| Area | What it covers |
+| --- | --- |
+| ML workflow | Framing the problem, choosing metrics, data exploration, baselines, overfitting, error analysis |
+| Camera sensor | Pinhole model, lens distortion, camera calibration with a chessboard, RGB/HSV/HLS color models, geometric transformations |
+| ML algorithms | Linear and logistic regression, gradient descent and optimizers, feed-forward neural networks, backpropagation (TensorFlow) |
+| Detection metrics | Intersection over Union (IoU), precision and recall for bounding box detections |
+
+## Projects
+
+| Folder | Status | Description |
+| --- | --- | --- |
+| [`detection_metrics/`](detection_metrics/) | done | IoU, precision and recall for bounding box predictions, with unit tests on a hand-made dataset |
+
+## Roadmap
+
+- Read and inspect TFRecord files from the Waymo Open Dataset
+- Build the camera calibration and undistortion steps from scratch
+- Train a classifier on traffic sign images, using our own data taken from the dataset
+
+## Requirements
+
+- Python 3
+- numpy
+- TensorFlow, once the ML algorithm projects start
+
+Each folder lists its own requirements in its README.
