@@ -1,0 +1,17 @@
+[
+  {
+    "filename": "synthetic_001.png",
+    "boxes": [[0, 0, 100, 100], [200, 200, 300, 300], [400, 400, 500, 500]],
+    "classes": [1, 2, 1]
+  },
+  {
+    "filename": "synthetic_002.png",
+    "boxes": [],
+    "classes": []
+  },
+  {
+    "filename": "synthetic_003.png",
+    "boxes": [[0, 0, 50, 50]],
+    "classes": [1]
+  }
+]
