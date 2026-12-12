@@ -2,6 +2,11 @@
 
 This folder shows what camera calibration does, using real front-camera images from the Waymo Open Dataset. Each frame in the dataset stores the calibration of its cameras, so we use those values to remove the lens distortion from the images.
 
+## Scope of this exercise
+
+- **No calibration was estimated.** We used the values stored in the dataset. The chessboard procedure is how these values are found when they are not given. It is the right method for a new lens or a new camera, and it needs a printed pattern and many photos. It is not part of this exercise.
+- **The check is visual.** The undistorted image looks straight where the scene is straight, but we did not measure line curvature. A stronger test would compare projected lidar points with image edges.
+
 ## Why calibration matters
 
 A camera does not record the world exactly as it is. The lens bends light, and the image is distorted:
@@ -82,6 +87,4 @@ This exercise does not yet include that comparison. It is a natural next step.
 
 ## Limits
 
-- **No calibration was estimated.** We used the values stored in the dataset. The chessboard procedure is how these values are found when they are not given. It is the right method for a new lens or a new camera, and it needs a printed pattern and many photos. It is not part of this exercise.
-- **The check is visual.** The undistorted image looks straight where the scene is straight, but we did not measure line curvature. A stronger test would compare projected lidar points with image edges.
-- **Only the front camera** is used, and only one frame.
+- **Only the front camera** is used, and only one frame. The scope above lists the other limits.
