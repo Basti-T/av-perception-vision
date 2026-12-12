@@ -19,6 +19,7 @@ The repository is built step by step. Each topic gets its own folder with code, 
 | --- | --- | --- |
 | [`detection_metrics/`](detection_metrics/) | done | IoU, precision and recall for bounding box predictions, with unit tests on a hand-made dataset |
 | [`visualization_exercise/`](visualization_exercise/) | done | Draws ground truth boxes and synthetic predictions (marked correct or wrong) on Waymo sample frames. The images are not in the repository; each person generates them locally by following the folder README |
+| [`tf_records_exercise/`](tf_records_exercise/) | done | Converts Waymo frames into TFRecords in the TensorFlow Object Detection API format, and explains the TFRecord format. The output is checked with the Object Detection API decoder. The data is not in the repository; each person builds it locally |
 
 ## Roadmap
 
