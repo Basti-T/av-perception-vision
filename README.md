@@ -18,6 +18,7 @@ The repository is built step by step. Each topic gets its own folder with code, 
 | Folder | Status | Description |
 | --- | --- | --- |
 | [`detection_metrics/`](detection_metrics/) | done | IoU, precision and recall for bounding box predictions, with unit tests on a hand-made dataset |
+| [`visualization_exercise/`](visualization_exercise/) | done | Draws ground truth boxes and synthetic predictions (marked correct or wrong) on Waymo sample frames. The images are not in the repository; each person generates them locally by following the folder README |
 
 ## Roadmap
 
