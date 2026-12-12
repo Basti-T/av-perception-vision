@@ -8,6 +8,8 @@ The predictions are **synthetic**. They are made from the ground truth by contro
 
 Reproducing this takes about 5 minutes, needs no Waymo account, and needs no GPU.
 
+**The pictures are not in the repository.** The Waymo images, the generated `data/` folder and `visualization.png` are not committed. Each person has to create them locally by following Step 2 (download the sample files) and Step 3 (build the data), then Step 5 (make the figure). Do not copy the images from someone else's machine.
+
 ## Contents
 
 ```
