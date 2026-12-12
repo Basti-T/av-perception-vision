@@ -131,6 +131,10 @@ MPLBACKEND=Agg ~/.venvs/waymo/bin/python visualization.py
 
 Then open `visualization.png` in the editor.
 
+**Example output:** the figure below is what `visualization.py` produces with no options. Each row is one image: ground truth on the left, predictions with score ≥ 0.5 on the right. Synthetic predictions are used, so the correct answer is known.
+
+![Example output of visualization.py: ground truth and predictions for six images](example_output.png)
+
 The figure has one row per image:
 
 - **Left:** ground truth, colored by class (red Vehicle, green Pedestrian, yellow Sign, blue Cyclist).
