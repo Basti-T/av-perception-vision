@@ -111,6 +111,18 @@ All checks passed.
 
 The number of boxes matches the labels used in `visualization_exercise/`. The output is in `data/`, which is ignored by git.
 
+### Example output
+
+The figure below is one example from the output file, `frames_with_maps.tfrecord`. It is drawn from the TFRecord itself, not from the raw Waymo file. Each box is the stored normalized box, converted back to pixels, with its class name. Vehicles are red, signs are yellow.
+
+![One example from the output TFRecord with its stored boxes](example_output.png)
+
+To draw another example, choose the file and the index (0 is the first example):
+
+```bash
+MPLBACKEND=Agg ~/.venvs/tfrec/bin/python draw_example.py -f data/processed/frames_with_maps.tfrecord -i 1
+```
+
 ## 5. Problems we hit and how we solved them
 
 - **Protobuf versions.** TensorFlow 2.22 and the Waymo protos need different protobuf versions. Solved with the pure-Python backend (`PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python`). The Waymo protos load and the data converts.
