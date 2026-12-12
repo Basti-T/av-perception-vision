@@ -1,0 +1,17 @@
+{
+  "_comment": "Straight edges chosen by hand from Hough candidates of the front camera images. Each entry gives the TFRecord file, the frame index in that file, and the segment [x1, y1, x2, y2] in pixels. The calibration of each frame is read from the same frame.",
+  "edges": [
+    {"name": "keypoints_stripe_lower", "file": "frame_with_keypoints.tfrecord", "frame": 0, "segment": [2469, 1976, 2845, 2352]},
+    {"name": "keypoints_stripe_upper", "file": "frame_with_keypoints.tfrecord", "frame": 0, "segment": [2636, 1907, 3038, 2226]},
+    {"name": "keypoints_building_right", "file": "frame_with_keypoints.tfrecord", "frame": 0, "segment": [2826, 30, 2835, 397]},
+    {"name": "keypoints_cornice_left", "file": "frame_with_keypoints.tfrecord", "frame": 0, "segment": [1, 478, 414, 620]},
+    {"name": "maps0_billboard_catwalk", "file": "frames_with_maps.tfrecord", "frame": 0, "segment": [1481, 209, 1901, 150]},
+    {"name": "maps0_lane_left", "file": "frames_with_maps.tfrecord", "frame": 0, "segment": [371, 1271, 600, 988]},
+    {"name": "maps1_bridge_rail", "file": "frames_with_maps.tfrecord", "frame": 1, "segment": [1, 113, 283, 260]},
+    {"name": "maps1_bridge_edge", "file": "frames_with_maps.tfrecord", "frame": 1, "segment": [0, 192, 274, 312]},
+    {"name": "maps1_bridge_soffit", "file": "frames_with_maps.tfrecord", "frame": 1, "segment": [141, 326, 434, 441]},
+    {"name": "maps2_bridge_soffit", "file": "frames_with_maps.tfrecord", "frame": 2, "segment": [382, 55, 730, 236]},
+    {"name": "maps2_bridge_edge", "file": "frames_with_maps.tfrecord", "frame": 2, "segment": [4, 255, 274, 343]},
+    {"name": "frames0_tower_leg", "file": "frames", "frame": 0, "segment": [121, 469, 166, 105]}
+  ]
+}

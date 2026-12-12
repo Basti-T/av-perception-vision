@@ -5,7 +5,7 @@ This folder shows what camera calibration does, using real front-camera images f
 ## Scope of this exercise
 
 - **No calibration was estimated.** We used the values stored in the dataset. The chessboard procedure is how these values are found when they are not given. It is the right method for a new lens or a new camera, and it needs a printed pattern and many photos. It is not part of this exercise.
-- **The check is visual.** The undistorted image looks straight where the scene is straight, but we did not measure line curvature. A stronger test would compare projected lidar points with image edges.
+- **The check is numerical on a few edges only.** Task 2 measures how straight twelve hand-chosen edges in four frames are, with and without the distortion. A stronger test would compare projected lidar points with image edges. That is not done here.
 
 ## Why calibration matters
 
@@ -50,6 +50,7 @@ The large `k2` value is the reason the image bends at the edges.
   - `cal_undistort()` removes the distortion with `cv2.undistort`. The output has the same size, so pixels can be compared directly.
   - `distortion_field()` and `distortion_shift()` measure how far the lens moves points, in pixels, over the image.
 - `make_figures.py` reads the first frame of a Waymo TFRecord, takes the front image and its calibration from the same frame, and saves `before_after.png`.
+- `straightness_check.py` (Task 2) measures how straight the hand-chosen edges in `segments.json` are, with no distortion, with the dataset values, and at the best grid value. It saves `straightness_check.png`.
 
 ## How to run
 
@@ -85,6 +86,49 @@ The displacement numbers can be used as a simple health check:
 
 This exercise does not yet include that comparison. It is a natural next step.
 
+## Task 2: Check the dataset calibration on straight edges
+
+The task has two parts.
+
+1. **Measure whether the dataset calibration straightens real edges.** Straight edges in the world should be straight in the undistorted image. We measure how straight they are with and without the distortion.
+2. **Try to estimate the distortion from the image, without a chessboard.** Search for the (k1, k2) that makes the edges straightest.
+
+**Method.** We use four front-camera frames from three Waymo files. Each frame's image and calibration come from the same frame. The frames are 1920 × 1280 or 3040 × 2804, so the lens moves points by different amounts. The edges were chosen by hand from long line candidates that the computer found. They are road markings, building and bridge edges, and a tower leg, and most lie near the image corners, where the distortion is largest. Each edge's pixels come from a Canny edge map, within 3 px of the chosen segment. The straightness of an edge is the ratio of its spread across the best-fit line to its spread along it. 0 means perfectly straight.
+
+Run it with:
+
+```bash
+MPLBACKEND=Agg ~/.venvs/tfrec/bin/python straightness_check.py -r ~/waymo_raw
+```
+
+**Result (12 edges).**
+
+| Edge | Frame | Edge pixels | No distortion | Dataset (k1, k2) |
+| --- | --- | --- | --- | --- |
+| crosswalk stripe, lower | keypoints 0 | 762 | 1.57e-05 | 1.36e-05 |
+| crosswalk stripe, upper | keypoints 0 | 726 | 1.98e-05 | 1.58e-05 |
+| building, right vertical | keypoints 0 | 403 | 4.83e-05 | 4.82e-05 |
+| building, left cornice | keypoints 0 | 454 | 1.09e-05 | 9.99e-06 |
+| billboard catwalk | maps 0 | 577 | 7.21e-05 | 7.44e-05 |
+| lane, left | maps 0 | 741 | 2.01e-04 | 1.97e-04 |
+| bridge rail | maps 1 | 436 | 4.02e-05 | 3.37e-05 |
+| bridge edge | maps 1 | 362 | 3.43e-05 | 3.00e-05 |
+| bridge soffit | maps 1 | 327 | 6.32e-05 | 6.18e-05 |
+| bridge soffit | maps 2 | 521 | 1.20e-05 | 1.23e-05 |
+| bridge edge | maps 2 | 288 | 3.44e-05 | 2.82e-05 |
+| tower leg | frames 0 | 490 | 1.42e-04 | 1.57e-04 |
+| **mean** | | | **5.78e-05** | **5.68e-05** |
+
+The dataset values make 9 of the 12 edges straighter. Three edges get slightly worse: the billboard catwalk, the left lane, and the tower leg, which is the largest change. The mean falls by about 2%.
+
+**Estimate.** The search for one shared (k1, k2) over all edges finds its best value at the corner of the search range, with almost no gain (5.62e-05). The frames come from three files with different calibrations, so a single shared value is also an assumption. The data does not determine k1 and k2.
+
+**What this shows.** On most of these edges the dataset calibration straightens the image. This is evidence for the dataset values, not a measurement of their accuracy.
+
+**What it does not show.** The estimate is not done, and some edges disagree with the dataset values. A cleaner test needs edges chosen with more care, sub-pixel edge localisation, and more frames.
+
+![The frames used for the check, with the chosen edges drawn on them](straightness_check.png)
+
 ## Limits
 
-- **Only the front camera** is used, and only one frame. The scope above lists the other limits.
+- **Only front-camera images** are used, from four frames in three files. The estimate in Task 2 is not done. The scope above lists the other limits.
