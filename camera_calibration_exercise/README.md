@@ -14,7 +14,7 @@ The picture uses a simulated lens with known settings, applied to a street image
 
 - **The lens is simulated.** Every number in this exercise is chosen by hand, so the correct answer is known. This is not a real camera, and the figures show the method, not the accuracy of any product.
 - **No chessboard.** The chessboard procedure is how calibration values are found for a real lens. It needs a printed pattern and many photos, and it is not part of this exercise.
-- **The estimate uses only straight lines.** Task 2 estimates the distortion from straight lines, which is one way to check a calibration without a pattern. A stronger test would compare projected lidar points with image edges. That is not done here.
+- **The estimate uses only straight lines.** The straight-line check estimates the distortion from straight lines, which is one way to check a calibration without a pattern. A stronger test would compare projected lidar points with image edges. That is not done here.
 
 ## Why calibration matters
 
@@ -59,7 +59,7 @@ With these values, points at the image corners move by up to about 90 px, and th
   - `cal_undistort()` removes the distortion with `cv2.undistort`. The output has the same size, so pixels can be compared directly.
   - `distortion_field()` and `distortion_shift()` measure how far the lens moves points, in pixels, over the image.
 - `make_figures.py` simulates the lens on a street image and saves `before_after.png`.
-- `straightness_check.py` (Task 2) estimates `k1` and `k2` from straight lines and compares the estimate with the true values. It saves `straightness_check.png`.
+- `straightness_check.py` estimates `k1` and `k2` from straight lines and compares the estimate with the true values. It saves `straightness_check.png`.
 
 ## How to run
 
@@ -79,7 +79,7 @@ Both scripts accept any street image from `../sample_images/`.
 
 The picture above shows the effect of the simulated lens. Straight lines near the edges bow outward in the captured image. After undistortion, the road markings and buildings are straight again. The black corners are the area outside the captured view.
 
-## Task 2: Estimate the distortion from straight lines
+## Estimate the distortion from straight lines
 
 The straight-line check works like this:
 
