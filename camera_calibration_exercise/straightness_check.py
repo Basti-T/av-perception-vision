@@ -1,137 +1,129 @@
-"""Check the dataset calibration on straight edges of real images, without a chessboard.
+"""Estimate the lens distortion from straight lines (Task 2), with a known answer.
 
-Usage (inside the venv from README.md):
+A straight line in the world looks curved in an image taken through a lens with
+distortion. Undistorting the points should make the line straight again. This
+script uses that to estimate the two radial distortion values (k1, k2):
 
-    MPLBACKEND=Agg python straightness_check.py -r ~/perception_raw
+1. Take points on six straight world lines, as they appear in the captured image
+   (the simulated lens from make_figures.py), with a little random noise, as a
+   real edge detector would give.
+2. Measure how straight the points are after undistorting them with a candidate
+   (k1, k2), as the distance of the points from their best-fit line in pixels.
+3. Search a grid of (k1, k2) and keep the candidate that straightens the lines best.
 
-The straight edges are chosen by hand in segments.json. Each one names a dataset
-file, a frame index and a segment. The front image and calibration come from
-that frame. For each edge, the Canny edge pixels within 3 px of the segment are
-taken. In a distorted image they lie on a curve, so after undistortion they
-should lie closer to a straight line.
+The true values are known, so the estimate can be checked against them.
 
-The straightness of an edge is the ratio of its spread across the best-fit line
-to its spread along it (0 is perfectly straight). The ratio does not depend on
-the image scale. The script compares no distortion, the dataset values of each
-frame, and the best shared (k1, k2) on a grid. It also saves an overlay figure.
+Run from this folder:
+    python straightness_check.py --image path/to/street.jpeg
 """
 
 import argparse
-import json
+import os
 from pathlib import Path
 
 import cv2
-import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image
 
-from make_figures import load_front_camera
-from undistort import camera_matrix_and_distortion
+import matplotlib
+
+if not os.environ.get("DISPLAY"):  # headless machines
+    matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt  # noqa: E402
+
+from make_figures import (  # noqa: E402
+    DIST,
+    camera_matrix,
+    project_with_distortion,
+    simulate_lens,
+    straight_lines_pixels,
+)
 
 HERE = Path(__file__).parent
-SEGMENTS_FILE = HERE / "segments.json"
 OUTPUT_FILE = HERE / "straightness_check.png"
-EDGE_DISTANCE_PX = 3.0
+NOISE_PX = 0.3  # random error of each observed point, in pixels
+SEED = 0
+K1_GRID = np.arange(0.0, 0.6001, 0.025)
+K2_GRID = np.arange(-0.3, 0.1001, 0.0125)
 
 
-def load_edges(path=SEGMENTS_FILE):
-    with open(path) as f:
-        return json.load(f)["edges"]
+def straightness(points: np.ndarray) -> float:
+    """Root-mean-square distance of the points from their best-fit line, in pixels.
 
-
-def edge_pixels(gray, segment):
-    """Canny edge pixels (x, y) within EDGE_DISTANCE_PX of the segment."""
-    edges = cv2.Canny(gray, 60, 160)
-    ys, xs = np.nonzero(edges)
-    pixels = np.stack([xs, ys], axis=1).astype(float)
-    a, b = np.array(segment[:2], float), np.array(segment[2:], float)
-    d = b - a
-    length = np.linalg.norm(d)
-    u = d / length
-    rel = pixels - a
-    along = rel @ u
-    across = np.abs(rel[:, 0] * u[1] - rel[:, 1] * u[0])
-    keep = (along >= -5) & (along <= length + 5) & (across <= EDGE_DISTANCE_PX)
-    return pixels[keep]
-
-
-def straightness(points):
+    0 means perfectly straight. The observed points carry about NOISE_PX of
+    random error, so a value near NOISE_PX is as straight as the data allows.
+    """
     centred = points - points.mean(axis=0)
-    singular = np.linalg.svd(centred, full_matrices=False)[1]
-    return float((singular[-1] / singular[0]) ** 2)
+    smallest = np.linalg.svd(centred, full_matrices=False)[1][-1]
+    return float(smallest / np.sqrt(len(points)))
 
 
-def undistorted(points, K, dist):
-    return cv2.undistortPoints(points.reshape(-1, 1, 2), K, dist, P=K).reshape(-1, 2)
+def mean_straightness(lines: list[np.ndarray], k: np.ndarray, dist: np.ndarray) -> float:
+    """Average straightness of the lines after undistorting them with (k, dist)."""
+    scores = []
+    for line in lines:
+        undistorted = cv2.undistortPoints(line.reshape(-1, 1, 2), k, dist, P=k).reshape(-1, 2)
+        scores.append(straightness(undistorted))
+    return float(np.mean(scores))
 
 
-def pooled_cost(items, dist):
-    """Mean straightness over all edges, each with its own camera matrix, shared distortion."""
-    return float(np.mean([straightness(undistorted(pts, K, dist)) for K, _, pts, _ in items]))
+def estimate_distortion(lines: list[np.ndarray], k: np.ndarray) -> tuple[float, float, float]:
+    """Grid search over (k1, k2) for the candidate that straightens the lines best."""
+    best = (0.0, 0.0, np.inf)
+    for k1 in K1_GRID:
+        for k2 in K2_GRID:
+            dist = np.array([k1, k2, 0.0, 0.0, 0.0])
+            score = mean_straightness(lines, k, dist)
+            if score < best[2]:
+                best = (float(k1), float(k2), score)
+    return best
 
 
-def main(raw_dir, output):
-    edges = load_edges()
-    frames = {}
-    items = []  # (K, dataset_dist, pixels, name)
-    for e in edges:
-        key = (e["file"], e["frame"])
-        if key not in frames:
-            image, intrinsic = load_front_camera(raw_dir / e["file"], e["frame"])
-            K, dist = camera_matrix_and_distortion(intrinsic)
-            frames[key] = (image, K, dist)
-        image, K, dist = frames[key]
-        gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
-        items.append((K, dist, edge_pixels(gray, e["segment"]), e["name"]))
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--image", type=Path, required=True, help="a street image")
+    args = parser.parse_args()
 
-    k1_range = np.linspace(-0.10, 0.20, 31)
-    k2_range = np.linspace(-0.60, 0.20, 41)
-    best = (np.inf, None)
-    for k2 in k2_range:
-        for k1 in k1_range:
-            value = pooled_cost(items, np.array([k1, k2, 0, 0, 0]))
-            if value < best[0]:
-                best = (value, (k1, k2))
-    grid_k1, grid_k2 = best[1]
-    on_boundary = grid_k1 in (k1_range[0], k1_range[-1]) or grid_k2 in (k2_range[0], k2_range[-1])
+    image = np.array(Image.open(args.image).convert("RGB"))
+    h, w = image.shape[:2]
+    k = camera_matrix(w, h)
+    rng = np.random.default_rng(SEED)
 
-    none = np.zeros(5)
-    print(f"{'edge':26s} {'px':>5s} {'none':>10s} {'dataset':>10s}  dataset (k1, k2)")
-    improved = 0
-    for K, dist, pts, name in items:
-        s0, s1 = straightness(pts), straightness(undistorted(pts, K, dist))
-        improved += s1 < s0
-        print(f"{name:26s} {len(pts):5d} {s0:10.2e} {s1:10.2e}  ({dist[0]:.3f}, {dist[1]:.3f})")
-    print(f"\nedges made straighter by the dataset values: {improved} of {len(items)}")
-    print(f"mean straightness, no distortion       : {pooled_cost(items, none):.3e}")
-    print(f"mean straightness, dataset values      : "
-          f"{np.mean([straightness(undistorted(p, K, d)) for K, d, p, _ in items]):.3e}")
-    print(f"best shared (k1, k2) on grid           : {best[0]:.3e}  (k1={grid_k1:.3f}, k2={grid_k2:.3f})")
-    if on_boundary:
-        print("The best grid value is on the edge of the search range: no clear minimum.")
+    # Observed points: the straight world lines as the simulated lens records them, plus noise.
+    ideal_lines = straight_lines_pixels(w, h, k)
+    observed = [
+        project_with_distortion(line, k, DIST) + rng.normal(0.0, NOISE_PX, size=(len(line), 2))
+        for line in ideal_lines
+    ]
 
-    n = len(frames)
-    cols = 3
-    rows = int(np.ceil(n / cols))
-    fig, axes = plt.subplots(rows, cols, figsize=(cols * 6, rows * 4.3), dpi=90)
-    axes = np.atleast_1d(axes).ravel()
+    no_correction = mean_straightness(observed, k, np.zeros(5))
+    true_score = mean_straightness(observed, k, DIST)
+    k1, k2, best_score = estimate_distortion(observed, k)
+
+    print(f"straightness with no correction:      {no_correction:.4f}")
+    print(f"straightness with the true values:    {true_score:.4f}  (k1={DIST[0]}, k2={DIST[1]})")
+    print(f"straightness with the best grid value: {best_score:.4f}  (k1={k1:.3f}, k2={k2:.4f})")
+    print(f"estimate error: k1 {k1 - DIST[0]:+.3f}, k2 {k2 - DIST[1]:+.4f}")
+
+    captured = simulate_lens(image, k, DIST)
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.8))
+    axes[0].imshow(captured)
+    for pts in observed:
+        axes[0].plot(pts[:, 0], pts[:, 1], color="tab:red", linewidth=1.5)
+    axes[0].set_title("Observed points on straight world lines: they curve")
+    restored = cv2.undistort(captured, k, np.array([k1, k2, 0.0, 0.0, 0.0]))
+    axes[1].imshow(restored)
+    for line in ideal_lines:
+        axes[1].plot(line[:, 0], line[:, 1], color="tab:green", linewidth=1.5)
+    axes[1].set_title(f"After undistortion with the estimate (k1={k1:.3f}, k2={k2:.3f})")
     for ax in axes:
         ax.axis("off")
-    for ax, (key, (image, _, _)) in zip(axes, frames.items()):
-        ax.imshow(image)
-        ax.set_title(f"{key[0]} frame {key[1]}", fontsize=9)
-        for e in edges:
-            if (e["file"], e["frame"]) != key:
-                continue
-            x1, y1, x2, y2 = e["segment"]
-            ax.plot([x1, x2], [y1, y2], "-", lw=2)
     fig.tight_layout()
-    fig.savefig(output)
-    print(f"\nSaved {output}")
+    fig.savefig(OUTPUT_FILE, dpi=120)
+    plt.close(fig)
+    print("wrote", OUTPUT_FILE)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("-r", "--raw-dir", default=str(Path.home() / "perception_raw"), type=str)
-    parser.add_argument("-o", "--output", default=str(OUTPUT_FILE), type=str)
-    args = parser.parse_args()
-    main(Path(args.raw_dir), Path(args.output))
+    main()

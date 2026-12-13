@@ -1,89 +1,100 @@
-"""Show one real front-camera image before and after undistortion.
+"""Make the camera figures from any street image, using a simulated lens with known distortion.
 
-Usage (inside the venv from README.md):
+The image is treated as the straight-world picture. A lens with the distortion
+D below is simulated by warping it, so the correct answer is known and the
+result can be checked. This is not a real camera: the lens values are chosen by hand, so the answer is known.
 
-    MPLBACKEND=Agg python make_figures.py -f ~/perception_raw/frames_with_maps.tfrecord
-
-Reads the first frame of a dataset TFRecord, takes the FRONT camera image and
-its calibration from the same frame, undistorts it, and saves the comparison
-as before_after.png. It also prints how far the lens moves points at the edges.
+Run from this folder:
+    python make_figures.py --image path/to/street.jpeg
+Writes before_after.png next to this script.
 """
 
 import argparse
-import io
 from pathlib import Path
 
-import matplotlib.pyplot as plt
-import numpy as np
-import tensorflow.compat.v1 as tf
-from PIL import Image
-from waymo_open_dataset import dataset_pb2 as open_dataset
+import matplotlib
 
-from undistort import (
-    cal_undistort,
-    camera_matrix_and_distortion,
-    distortion_field,
-    distortion_shift,
-)
+matplotlib.use("Agg")
 
-CAMERA = open_dataset.CameraName.FRONT
-OUTPUT_FILE = Path(__file__).parent / "before_after.png"
+import cv2  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
+
+OUT_DIR = Path(__file__).parent
+FOCAL = 900.0  # pixels, simulated
+# Simulated radial distortion (k1, k2) and no tangential part: strong enough to bend lines.
+DIST = np.array([0.35, -0.10, 0.0, 0.0, 0.0])
 
 
-def load_front_camera(path, index=0):
-    """Return (image as RGB array, intrinsic values) for the FRONT camera of one frame."""
-    raw = next(iter(tf.data.TFRecordDataset(str(path)).skip(index).take(1)))
-    frame = open_dataset.Frame()
-    frame.ParseFromString(raw.numpy())
-
-    image_proto = next(im for im in frame.images if im.name == CAMERA)
-    image = np.array(Image.open(io.BytesIO(image_proto.image)).convert("RGB"))
-
-    calibration = next(c for c in frame.context.camera_calibrations if c.name == CAMERA)
-    assert (calibration.width, calibration.height) == (image.shape[1], image.shape[0]), \
-        "calibration size does not match the image"
-    return image, list(calibration.intrinsic)
+def camera_matrix(width: int, height: int) -> np.ndarray:
+    return np.array([[FOCAL, 0.0, width / 2], [0.0, FOCAL, height / 2], [0.0, 0.0, 1.0]])
 
 
-def make_figure(image, K, dist, output):
-    undistorted = cal_undistort(image, K, dist)
-    mean_px, max_px = distortion_shift(K, dist, image.shape[1], image.shape[0])
+def straight_lines_pixels(width: int, height: int, k: np.ndarray) -> list[np.ndarray]:
+    """Straight lines in the world, as ideal (undistorted) pixel coordinates."""
+    cx, cy = width / 2, height / 2
+    half_x = (width / 2) / FOCAL * 0.98
+    half_y = (height / 2) / FOCAL * 0.98
+    t = np.linspace(-1, 1, 80)
+    lines = []
+    for x in (-0.3, 0.0, 0.3):  # vertical lines in the world
+        lines.append(np.stack([FOCAL * x + cx + 0 * t, FOCAL * (t * half_y) + cy], axis=1))
+    for y in (-0.3, 0.0, 0.3):  # horizontal lines in the world
+        lines.append(np.stack([FOCAL * (t * half_x) + cx, FOCAL * y + cy + 0 * t], axis=1))
+    return lines
 
-    grid, vectors = distortion_field(K, dist, image.shape[1], image.shape[0])
 
-    fig, axes = plt.subplots(1, 3, figsize=(18, 5.6), dpi=100)
-    axes[0].imshow(image)
-    axes[0].set_title("Raw image (lens distortion)", fontsize=11)
-    axes[1].imshow(undistorted)
-    axes[1].set_title("Undistorted with the dataset calibration", fontsize=11)
-    axes[2].imshow(image, alpha=0.35)
-    # Arrows point from where a point is seen to where it would be without the lens.
-    # Scaled 4x so that the pattern is visible.
-    axes[2].quiver(grid[:, 0], grid[:, 1], vectors[:, 0], vectors[:, 1],
-                   color="#e6194b", angles="xy", scale_units="xy", scale=0.25, width=0.004)
-    axes[2].set_title("Lens displacement (arrows x4)", fontsize=11)
+def project_with_distortion(ideal_pts: np.ndarray, k: np.ndarray, dist: np.ndarray) -> np.ndarray:
+    """Where ideal pixel points land in the captured image, using the same lens model."""
+    normalized = (ideal_pts - [k[0, 2], k[1, 2]]) / FOCAL
+    obj = np.column_stack([normalized, np.ones(len(normalized))]).astype(np.float64)
+    pts, _ = cv2.projectPoints(obj, np.zeros(3), np.zeros(3), k, dist)
+    return pts.reshape(-1, 2)
+
+
+def simulate_lens(image: np.ndarray, k: np.ndarray, dist: np.ndarray) -> np.ndarray:
+    """Warp an ideal image into the image a lens with `dist` would capture."""
+    h, w = image.shape[:2]
+    grid_u, grid_v = np.meshgrid(np.arange(w, dtype=np.float64), np.arange(h, dtype=np.float64))
+    captured_pts = np.stack([grid_u.ravel(), grid_v.ravel()], axis=1).reshape(-1, 1, 2)
+    # For each captured pixel, find the ideal (undistorted) pixel it shows.
+    ideal = cv2.undistortPoints(captured_pts, k, dist, P=k).reshape(h, w, 2)
+    map_x = ideal[..., 0].astype(np.float32)
+    map_y = ideal[..., 1].astype(np.float32)
+    return cv2.remap(image, map_x, map_y, interpolation=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+
+
+def before_after(image: np.ndarray, captured: np.ndarray, restored: np.ndarray, path: Path) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.8))
+    axes[0].imshow(captured)
+    axes[0].set_title("Captured by the simulated lens\n(the same scene, warped by the lens)")
+    axes[1].imshow(restored)
+    axes[1].set_title("After undistortion\n(black corners: outside the captured view)")
     for ax in axes:
         ax.axis("off")
-    fig.suptitle(
-        f"Front camera, 1920 x 1280. Lens moves points by {mean_px:.1f} px on average "
-        f"and up to {max_px:.1f} px at the edges",
-        fontsize=12)
+    fig.suptitle("Simulated lens distortion with known parameters, not a real camera", fontsize=11)
     fig.tight_layout()
-    fig.savefig(output)
-    print(f"Saved {output}")
-    return mean_px, max_px
+    fig.savefig(path, dpi=120)
+    plt.close(fig)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--image", type=Path, required=True, help="a street image (kept out of git if private)")
+    args = parser.parse_args()
+
+    image = np.array(Image.open(args.image).convert("RGB"))
+    h, w = image.shape[:2]
+    k = camera_matrix(w, h)
+    # Simulate the lens exactly: every captured pixel takes the colour of the ideal
+    # point it came from. cv2.undistortPoints inverts the same model used below.
+    captured = simulate_lens(image, k, DIST)
+    restored = cv2.undistort(captured, k, DIST)
+
+    before_after(image, captured, restored, OUT_DIR / "before_after.png")
+    print("wrote before_after.png in", OUT_DIR)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("-f", "--file", required=True, type=str,
-                        help="driving dataset tf record, for example frames_with_maps.tfrecord")
-    parser.add_argument("-i", "--index", default=0, type=int, help="frame index in the file")
-    parser.add_argument("-o", "--output", default=str(OUTPUT_FILE), type=str)
-    args = parser.parse_args()
-
-    image, intrinsic = load_front_camera(Path(args.file), args.index)
-    K, dist = camera_matrix_and_distortion(intrinsic)
-    print("camera matrix K:\n", np.round(K, 2))
-    print("distortion (k1, k2, p1, p2, k3):", np.round(dist, 4))
-    make_figure(image, K, dist, Path(args.output))
+    main()
