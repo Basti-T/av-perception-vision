@@ -39,6 +39,8 @@ Example: two 100×100 boxes shifted by 50 pixels horizontally.
 - Union: 10,000 + 10,000 − 5,000 = 15,000
 - IoU = 5,000 / 15,000 ≈ **0.33**
 
+![Two boxes shifted by 50 pixels, with the overlap shaded](figures/iou_example.png)
+
 Reading the values:
 
 - **1.0**: identical boxes.
@@ -72,6 +74,8 @@ detection_metrics/
 ├── precision_recall.py            precision and recall from an IoU matrix
 ├── utils.py                       loads the JSON files
 ├── test_metrics.py                unit tests
+├── make_figures.py                draws the figures in figures/
+├── figures/                       pictures used in this README
 ├── data/
 │   ├── synthetic_test.json        hand-made ground truth
 │   └── synthetic_predictions.json hand-made predictions
@@ -169,9 +173,20 @@ What this shows:
 - **Image 2** has no objects, so its single prediction is a false positive. Recall is 0 by convention.
 - **Image 3** has one object and no predictions, so it is a miss. Precision is 0 by convention.
 
+![Predictions for the three test images, matched and unmatched](figures/test_results.png)
+
+The figure shows the same results. Blue boxes are true positives with their IoU, red boxes are false positives, and the dashed green boxes are the ground truth. "Missed" marks a real object that no prediction matched.
+
 **Conclusion:** the metrics behave as expected, and each case is traceable to the boxes by hand. These numbers say nothing about the quality of a real detector. The dataset is too small and was designed to test edge cases, not to measure performance.
 
 ## Notes and limitations
 
 - Matching is greedy and follows the order of the ground truth boxes. It does not find the globally best assignment. The predictions have no confidence scores, so there is no confidence order to use. In general, the result can depend on the order.
 - Empty inputs return 0 instead of raising a division error.
+
+## Operations & System Context
+
+- **SAE level and feature:** these metrics are not a driving function. They are used at every SAE level to decide whether a detector is good enough to ship. A Level 3 or Level 4 system has to show its detection performance for a defined operating domain, and recall for pedestrians and cyclists is one of the numbers that decides it.
+- **Operational design domain (ODD):** a metric is only meaningful for the conditions it was measured in. A single average across day, night, rain and snow can hide a weak case, such as night recall. Test sets should be split by ODD, and each split should report its own numbers.
+- **Compute and hardware:** the metrics take microseconds per frame on a laptop. The real cost is labeling the ground truth and running the detector on large test sets. This runs offline, in the lab or on the depot's servers, and never in the vehicle.
+- **SOTIF and failure modes:** the 0.5 IoU threshold and the greedy matching are choices that change the numbers. A wrong class counts as both a miss and a false alarm, so class confusion shows up twice. Small test sets give unreliable numbers, and wrong ground truth labels make a good detector look bad, or a bad one look good. Operations should ask for the test set size, the split by conditions and the label quality, not only the headline precision and recall.

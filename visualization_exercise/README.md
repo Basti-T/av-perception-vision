@@ -171,3 +171,10 @@ The labels use short names (`Veh`, `Ped`, `Sign`, `Cyc`). The legend uses the fu
 - The predictions are synthetic. The metrics in the figure show how the matching works, not how good a detector is.
 - The exercise expects 20 observations. This data set has 6, which is enough to test the visualization.
 - Matching is greedy by score and does not find the globally best assignment. It works differently from `detection_metrics/precision_recall.py`, which goes through the ground truth boxes in order and matches each one to its best prediction.
+
+## Operations & System Context
+
+- **SAE level and feature:** drawing labels on images is not a driving function. It is the human check on the perception data behind Level 2 and higher systems. The same kind of picture is used when an incident is reviewed, to see what the sensors saw and what the system labeled.
+- **Operational design domain (ODD):** the review only covers the frames that were looked at. This exercise uses six frames from one kind of scene. A real review has to sample across the ODD, including night, rain, fog and roadworks, and not just the easy frames.
+- **Compute and hardware:** cheap. The drawing runs on a laptop in seconds. The cost is the human time to review frames, and the rules for handling camera images, which are not for public sharing under the dataset license.
+- **SOTIF and failure modes:** a person looking at the picture catches errors that a number can miss, such as a box on the wrong object or a missing label. The review is slow and subjective, and crowded frames make it harder. Synthetic predictions show the logic works, but they say nothing about a real detector. For operations, the question to ask is how many frames are reviewed per release, how the review is documented, and who signs it off.

@@ -138,3 +138,10 @@ The dataset values make 9 of the 12 edges straighter. Three edges get slightly w
 ## Limits
 
 - **Only front-camera images** are used, from four frames in three files. The estimate in Task 2 is not done. The scope above lists the other limits.
+
+## Operations & System Context
+
+- **SAE level and feature:** at SAE Level 1 and 2, lane keeping and lane departure warning use the camera's view of the lane lines, so a wrong calibration moves the car's perceived lane position. At Level 3 and 4, camera, lidar and radar are fused into one picture of the world, and that fusion depends on correct intrinsic calibration (this exercise) and correct extrinsic calibration between the sensors, which this exercise does not cover.
+- **Operational design domain (ODD):** the stored values are valid for the lens, the image size and the temperature they were measured at. Any change of image size, such as a resize before undistorting, breaks them. The values also assume the camera has not moved, so a check after each repair belongs in the depot routine.
+- **Compute and hardware:** the undistortion is a fixed correction, computed once and then applied to every frame at very little cost. The calibration itself needs a target board or a calibration bay with known patterns, which is a workshop or depot task, not an in-vehicle one.
+- **SOTIF and failure modes:** a camera shifted after a windscreen replacement or a minor collision gives wrong lane and distance estimates, and the system does not report this by itself. Wrong values copied from another vehicle, a resized image, or a wrong distortion model also give silent errors. The straight-edge check here is a weak test. It shows that the dataset values straighten the chosen edges, not that they are accurate. A stronger check projects lidar points onto the image and measures the offset. For operations, the question to ask is how the depot verifies calibration after a repair, and how often.

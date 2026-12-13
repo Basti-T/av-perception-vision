@@ -145,3 +145,10 @@ MPLBACKEND=Agg ~/.venvs/tfrec/bin/python draw_example.py -f data/processed/frame
 - `inspect_tfrecord.py`: shows the framing and features of a TFRecord file.
 - `verify_tf_records.py`: decodes every output example with the Object Detection API's `TfExampleDecoder` and checks the result.
 - `.gitignore`: ignores the generated `data/` folder.
+
+## Operations & System Context
+
+- **SAE level and feature:** the TFRecord conversion is not a driving function. It prepares the training data for the detectors that Level 2 and higher systems depend on. The quality of this data sets an upper limit on how well those detectors can perform.
+- **Operational design domain (ODD):** the converted examples only cover the conditions in the source segments. A detector trained on them learns those conditions. Before training, the team should check which weather, time of day and road types the data covers, and compare that with the ODD the product claims.
+- **Compute and hardware:** the conversion runs offline on a workstation or a server. One Waymo segment is about 1 GB, so the cost is storage and conversion time. The output has to be read quickly during training, which is why a fixed, checked format matters.
+- **SOTIF and failure modes:** a format error does not stop the pipeline by itself. It changes what the model learns. A missing class (for example, signs), boxes in the wrong format, or skipped frames give a model that looks trained but has blind spots. This is why the output is checked with the Object Detection API's own decoder. For operations, the question to ask is how the team checks training data before each training run, and who signs off on it.
