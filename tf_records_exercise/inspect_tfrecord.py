@@ -2,7 +2,7 @@
 
 Usage:
 
-    python inspect_tfrecord.py data/processed/frames.tfrecord
+    python inspect_tfrecord.py data/processed/ground_truth.tfrecord
 
 A TFRecord is a sequence of records. Each record is stored as:
   8 bytes  length of the data (uint64, little endian)

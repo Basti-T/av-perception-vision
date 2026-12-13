@@ -3,7 +3,7 @@
 Usage:
 
     MPLBACKEND=Agg python draw_example.py
-    MPLBACKEND=Agg python draw_example.py -f data/processed/frames.tfrecord -i 0
+    MPLBACKEND=Agg python draw_example.py -f data/processed/ground_truth.tfrecord -i 0
 
 It reads the example at index -i from the file -f, decodes the JPEG, and draws
 each stored box (converted back from normalized to pixel coordinates) with its
@@ -19,7 +19,7 @@ import tensorflow.compat.v1 as tf
 from matplotlib import patches
 
 HERE = Path(__file__).parent
-DEFAULT_FILE = HERE / "data" / "processed" / "frames.tfrecord"
+DEFAULT_FILE = HERE / "data" / "processed" / "ground_truth.tfrecord"
 OUTPUT_FILE = HERE / "example_output.png"
 
 COLORS = {

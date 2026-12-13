@@ -1,23 +1,19 @@
-"""Helpers to read dataset frames and to build tf.train.Example features."""
+"""Helpers to read the annotations and the images, and to build tf.train.Example features."""
 
-import tensorflow.compat.v1 as tf
-from waymo_open_dataset import dataset_pb2 as open_dataset
+import json
+from pathlib import Path
 
-CAMERA = open_dataset.CameraName.FRONT
+import tensorflow as tf
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+ANNOTATIONS_FILE = ROOT_DIR / "annotations" / "ground_truth.json"  # shared with visualization_exercise
+SAMPLE_DIR = ROOT_DIR / "sample_images"
 
 
-def parse_frame(frame):
-    """Return (encoded_jpeg, annotations) for the FRONT camera of one frame.
-
-    annotations is a list of projected Label protos (box and type). Each box
-    is in pixels of the front image, given as center, length (x) and width (y).
-    Returns (None, []) if the frame has no front camera image.
-    """
-    image_proto = next((im for im in frame.images if im.name == CAMERA), None)
-    if image_proto is None:
-        return None, []
-    projected = next(p for p in frame.projected_lidar_labels if p.name == CAMERA)
-    return image_proto.image, list(projected.labels)
+def load_annotations(path: Path = ANNOTATIONS_FILE) -> list[dict]:
+    """Return a list of {filename, boxes, classes}. Boxes are [y1, x1, y2, x2] in pixels."""
+    with open(path) as f:
+        return json.load(f)
 
 
 def int64_feature(value):
