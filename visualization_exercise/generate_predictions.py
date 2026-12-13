@@ -21,7 +21,7 @@ import json
 import numpy as np
 from PIL import Image
 
-from utils import DATA_DIR, get_data
+from utils import DATA_DIR, SAMPLE_DIR, get_data
 
 SEED = 0
 CLASS_IDS = [1, 2, 3, 4]  # Vehicle, Pedestrian, Sign, Cyclist
@@ -57,7 +57,7 @@ def main():
 
     for filename in sorted(ground_truth):
         entry = ground_truth[filename]
-        width, height = Image.open(DATA_DIR / "images" / filename).size
+        width, height = Image.open(SAMPLE_DIR / filename).size
         boxes, classes, scores = [], [], []
 
         for box, cls in zip(entry["boxes"], entry["classes"]):
@@ -81,6 +81,7 @@ def main():
         predictions.append({"filename": filename, "boxes": boxes, "classes": classes, "scores": scores})
         print(f"{filename}: {len(boxes)} predictions")
 
+    DATA_DIR.mkdir(exist_ok=True)
     with open(DATA_DIR / "predictions.json", "w") as f:
         json.dump(predictions, f, indent=2)
     print(f"Wrote {DATA_DIR / 'predictions.json'}")

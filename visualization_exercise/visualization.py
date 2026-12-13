@@ -10,7 +10,7 @@ Run it with:
 
     python visualization.py
 
-The figure is saved to visualization.png and also shown with plt.show().
+The figure is saved to example_output.png and also shown with plt.show().
 """
 
 from pathlib import Path
@@ -21,9 +21,9 @@ from matplotlib import patches
 from matplotlib.image import imread
 
 from matching import match_predictions
-from utils import DATA_DIR, get_data, get_predictions
+from utils import SAMPLE_DIR, get_data, get_predictions
 
-# Class ids as used by the dataset's label_pb2.Label.Type.
+# Class ids used in the annotation files.
 CLASS_NAMES = {1: "Vehicle", 2: "Pedestrian", 3: "Sign", 4: "Cyclist"}
 # Short names for the text next to each box.
 CLASS_ABBREVIATIONS = {1: "Veh", 2: "Ped", 3: "Sign", 4: "Cyc"}
@@ -42,7 +42,7 @@ MISSED_COLOR = "#f58231"  # orange, dashed: ground truth without a prediction
 
 SCORE_THRESHOLD = 0.5
 
-OUTPUT_FILE = Path(__file__).parent / "visualization.png"
+OUTPUT_FILE = Path(__file__).parent / "example_output.png"
 
 
 def draw_box(ax, box, color, label, linestyle="-"):
@@ -126,7 +126,7 @@ def visualize(ground_truth, predictions):
     axes = np.atleast_2d(axes)
 
     for row, filename in enumerate(filenames):
-        image = imread(DATA_DIR / "images" / filename)
+        image = imread(SAMPLE_DIR / filename)
         gt = ground_truth[filename]
         pred = predictions[filename]
 
