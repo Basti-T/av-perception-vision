@@ -1,5 +1,11 @@
 # Create TFRecords from Waymo Open Dataset data
 
+## In short
+
+- **What it does:** converts Waymo camera frames and their labels into one file format that a TensorFlow training pipeline can read quickly, and checks the result.
+- **Why it matters for self-driving cars:** training a detector needs millions of labeled frames. Storing them in a fixed, checked format is how a team keeps the data reliable and fast to read.
+- **Status: foundation knowledge for data handling.** The TFRecord format is older and still used by TensorFlow. Many newer pipelines use other formats, such as Parquet or WebDataset, for the same job.
+
 This folder converts Waymo Open Dataset frames into TFRecord files in the format the TensorFlow Object Detection API reads. It also explains the TFRecord format.
 
 **Result:** `create_tf_example.py` converts each Waymo TFRecord file into an Object Detection API TFRecord file. The output is checked with the Object Detection API's own decoder (`verify_tf_records.py`), and all 6 examples and 141 boxes pass.

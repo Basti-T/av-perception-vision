@@ -2,6 +2,12 @@
 
 Learning projects on perception for autonomous vehicles: how cameras see the road, how models are trained and evaluated, and how detections are measured.
 
+## In short
+
+- **What it does:** a set of small, hands-on projects that show how a self-driving car turns camera pictures into information it can act on, and how that information is checked.
+- **Why it matters for self-driving cars:** perception is the car's eyes. Every project shows one step of that chain, and for each step, what can go wrong in real traffic.
+- **Status: mixed.** Most projects cover foundation knowledge. Where a topic is state of the art (such as trained detectors), the project says so and explains how the basic method compares.
+
 The repository is built step by step. Each topic gets its own folder with code, tests, and a README that explains the method, the usage, and the results.
 
 ## Topics

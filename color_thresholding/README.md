@@ -1,5 +1,11 @@
 # Color Thresholding and Image Statistics (RGB)
 
+## In short
+
+- **What it does:** picks out the pixels of a camera picture that are bright enough in all three colors, and measures how bright and how varied a set of pictures is.
+- **Why it matters for self-driving cars:** it shows how a camera sees light, and why a simple rule fails at night, in rain, in fog and in snow.
+- **Status: basic (foundation) knowledge.** Classic image processing taught as a first step. Modern systems do not rely on fixed color rules to find objects.
+
 This exercise covers two basics of image processing: selecting pixels by color threshold, and measuring how bright and how spread out each color channel is across a set of images.
 
 ## What the code does

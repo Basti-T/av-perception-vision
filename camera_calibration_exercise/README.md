@@ -1,5 +1,11 @@
 # Camera Calibration: Undistorting Real Camera Images
 
+## In short
+
+- **What it does:** removes the bending that a camera lens adds to a picture, using the calibration values stored with each Waymo frame.
+- **Why it matters for self-driving cars:** the car uses the position of objects in the picture to judge lanes and distances. A bent picture gives wrong positions, and sensors that are misaligned after a repair give wrong results too.
+- **Status: foundation knowledge, used in production.** Lens correction is a standard step. The chessboard method used to find calibration values is classic. Fleets rely on stored calibration values and check them after repairs.
+
 This folder shows what camera calibration does, using real front-camera images from the Waymo Open Dataset. Each frame in the dataset stores the calibration of its cameras, so we use those values to remove the lens distortion from the images.
 
 ## Scope of this exercise

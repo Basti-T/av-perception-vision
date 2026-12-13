@@ -1,5 +1,11 @@
 # Visualization Exercise: Ground Truth and Predictions
 
+## In short
+
+- **What it does:** draws the labeled objects (the answers) and the predictions on camera pictures, so you can see where a detector agrees and where it is wrong.
+- **Why it matters for self-driving cars:** before anyone trusts a detector's numbers, an engineer looks at the pictures. This is how errors such as a missed cyclist or a box on the wrong object are found and explained.
+- **Status: foundation knowledge.** Drawing labels on images is a basic step in every computer vision project. Fleet teams do the same kind of review with recorded drives.
+
 Draw color-coded ground truth bounding boxes on several images in a single figure, with the class name next to each box. As the optional extension, show the predictions next to the ground truth and mark each prediction as correct or wrong.
 
 The images and labels come from the Waymo Open Dataset sample files in the `tutorial/` folder of the [waymo-open-dataset](https://github.com/waymo-research/waymo-open-dataset) repository. The data consists of the front camera images of 6 frames, with 2D boxes from `projected_lidar_labels`.

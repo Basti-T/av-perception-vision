@@ -1,5 +1,11 @@
 # Detection Metrics
 
+## In short
+
+- **What it does:** measures how well a detector's boxes match the real objects, using IoU, precision and recall.
+- **Why it matters for self-driving cars:** "it found the pedestrian" is not a number. These measures turn a detector's output into numbers that can be compared between models and tracked over time, which is how a team decides whether a model is safe enough to release.
+- **Status: foundation knowledge, still the standard today.** These measures are used in current detection benchmarks and in production evaluation. The method is decades old, but nothing newer has replaced it.
+
 A small project on evaluating object detection. It covers:
 
 1. computing the **Intersection over Union (IoU)** between two bounding boxes,
