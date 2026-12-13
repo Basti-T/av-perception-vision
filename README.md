@@ -54,6 +54,10 @@ One picture from each folder, to show what the project produces.
 
 ![Camera image before and after undistortion](camera_calibration_exercise/before_after.png)
 
+**Geometric transformations.** A horizontal flip mirrors the street image and moves each box with its object. Flips, resizing and random crops create more varied training examples, and a wrong box or a flip of an asymmetric sign teaches the wrong thing.
+
+![Horizontal flip: the same objects, mirrored, with their boxes](geometric_transformations/figures/hflip_example.png)
+
 ## Roadmap
 
 - Read and inspect TFRecord files
@@ -70,7 +74,7 @@ Each folder lists its own requirements in its README.
 
 ## Operations & System Context
 
-- **SAE level and feature:** nothing in this repository runs in a vehicle. It covers the basics behind the perception of Level 2 and higher systems: cameras, calibration, detection, measurement and review. Level 1 and 2 driver assistance uses the simpler parts, such as lane lines and fixed color or brightness checks. Level 3 and 4 systems depend on trained detectors, fused with lidar and radar, and on evidence that the detectors work in the stated operating domain.
+- **SAE level and feature:** nothing in this repository runs in a vehicle. Augmentation (flips, resizing, cropping) only prepares training data, and changes to labels must follow the same geometry. It covers the basics behind the perception of Level 2 and higher systems: cameras, calibration, detection, measurement and review. Level 1 and 2 driver assistance uses the simpler parts, such as lane lines and fixed color or brightness checks. Level 3 and 4 systems depend on trained detectors, fused with lidar and radar, and on evidence that the detectors work in the stated operating domain.
 - **Operational design domain (ODD):** the projects use a few sample frames and synthetic scenes. They show how each method works and where it fails, not how well a product performs. Any claim about a real ODD needs test data that covers that ODD.
 - **Compute and hardware:** most projects run on a laptop or a Codespace in seconds. The heavy work is data preparation and training. In a real fleet, the simple checks can run in the vehicle or at the depot, while detector training and evaluation run on servers.
 - **SOTIF and failure modes:** each project lists its own limits. The common pattern is that a simple rule or a small test set looks fine until the conditions change. Night, rain, fog, snow, a shifted camera or a mislabeled frame each cause errors that do not announce themselves. For operations, the useful question is what the team checks, how often, and what triggers a warning or a handover when a check fails.
