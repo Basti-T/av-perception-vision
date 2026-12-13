@@ -56,7 +56,8 @@ The large `k2` value is the reason the image bends at the edges.
   - `cal_undistort()` removes the distortion with `cv2.undistort`. The output has the same size, so pixels can be compared directly.
   - `distortion_field()` and `distortion_shift()` measure how far the lens moves points, in pixels, over the image.
 - `make_figures.py` reads the first frame of a Waymo TFRecord, takes the front image and its calibration from the same frame, and saves `before_after.png`.
-- `straightness_check.py` (Task 2) measures how straight the hand-chosen edges in `segments.json` are, with no distortion, with the dataset values, and at the best grid value. It saves `straightness_check.png`.
+- `straightness_check.py` (Task 2) measures how straight the hand-chosen edges in `segments.json` are, with no distortion, with the dataset values, and at the best grid value. It saves `straightness_check.png`, which is now replaced by the simulated figure (see below).
+- `make_synthetic_figures.py` makes `before_after.png` and `straightness_check.png` from any street image, using a simulated lens with known parameters. It needs no Waymo data: `python make_synthetic_figures.py --image path/to/street.jpeg`.
 
 ## How to run
 
@@ -73,15 +74,13 @@ The raw files come from `visualization_exercise/README.md`, Step 2.
 
 ## Result
 
-On the front camera of the sample frame, the lens moves points by 3.8 px on average, and up to 32.6 px at the corners. The figure has three panels:
+On the front camera of the sample frame, the lens moves points by 3.8 px on average, and up to 32.6 px at the corners. These numbers come from the Waymo sample frame, which is not in this repository.
 
-1. the raw image
-2. the undistorted image, with the same size
-3. arrows showing the displacement at each point, scaled ×4
+The picture below is a simulated lens with the parameters above, applied to a street image. It is not the Waymo sample frame, so it shows the same effect but not the same numbers. It is made by `make_synthetic_figures.py`.
 
-![Front camera before and after undistortion, with the lens displacement](before_after.png)
+![Simulated lens: the captured image and the image after undistortion](before_after.png)
 
-The arrows grow toward the edges and point outward. That is the barrel pattern. The straight lines of the road, the lane markings and the buildings are straighter in the undistorted image.
+With this barrel-type distortion, straight lines near the edges bow outward. The straight lines of the road, the lane markings and the buildings are straighter after undistortion.
 
 ## Why this is useful in operations
 
@@ -133,7 +132,9 @@ The dataset values make 9 of the 12 edges straighter. Three edges get slightly w
 
 **What it does not show.** The estimate is not done, and some edges disagree with the dataset values. A cleaner test needs edges chosen with more care, sub-pixel edge localisation, and more frames.
 
-![The frames used for the check, with the chosen edges drawn on them](straightness_check.png)
+The picture below illustrates the same idea with a simulated lens and a known answer. Straight world lines (red) curve in the captured image, and they are straight again after undistortion (green). The Waymo frames and the 12 edges of the check above are not in this repository, so the picture does not show them.
+
+![Simulated straight-line test: lines curve in the captured image and are straight after undistortion](straightness_check.png)
 
 ## Limits
 

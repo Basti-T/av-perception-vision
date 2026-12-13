@@ -36,7 +36,7 @@ One picture from each folder, to show what the project produces.
 
 ![Detection metrics results on three test images](detection_metrics/figures/test_results.png)
 
-**Visualization.** Real labels and synthetic predictions drawn on the same camera frames, so a reviewer can see where they agree.
+**Visualization.** Ground truth (solid) and synthetic predictions (dashed) drawn on the same street image, so a reviewer can see where they agree.
 
 ![Example visualization output](visualization_exercise/example_output.png)
 
@@ -44,11 +44,11 @@ One picture from each folder, to show what the project produces.
 
 ![Color mask on a rainy night scene](color_thresholding/figures/mask_night_rain_urban_red_lights_reflections.png)
 
-**TFRecords.** One converted training example, with the image and its labels, in the format the detector training reads.
+**TFRecords.** One example written in the format the detector training reads, then read back with its image and stored boxes.
 
 ![Example TFRecord output](tf_records_exercise/example_output.png)
 
-**Camera calibration.** The same scene before and after the lens correction, using the calibration values stored with the Waymo frame.
+**Camera calibration.** A simulated lens with known settings bends a street scene. After the correction, straight lines are straight again.
 
 ![Camera image before and after undistortion](camera_calibration_exercise/before_after.png)
 

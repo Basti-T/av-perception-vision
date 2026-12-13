@@ -119,9 +119,9 @@ The number of boxes matches the labels used in `visualization_exercise/`. The ou
 
 ### Example output
 
-The figure below is one example from the output file, `frames_with_maps.tfrecord`. It is drawn from the TFRecord itself, not from the raw Waymo file. Each box is the stored normalized box, converted back to pixels, with its class name. Vehicles are red, signs are yellow.
+The figure below is one example written with the same feature names as `create_tf_example.py`, then read back from the file. It uses a street image with hand-placed boxes, so it contains no Waymo data. `make_example_figure.py` makes it. Each box is the stored normalized box, converted back to pixels, with its class name and label.
 
-![One example from the output TFRecord with its stored boxes](example_output.png)
+![One example written to a TFRecord and read back, with its stored boxes](example_output.png)
 
 To draw another example, choose the file and the index (0 is the first example):
 
@@ -144,6 +144,7 @@ MPLBACKEND=Agg ~/.venvs/tfrec/bin/python draw_example.py -f data/processed/frame
 - `utils.py`: `parse_frame()` picks the front image and its labels from a Waymo frame. The `*_feature()` helpers make the feature values.
 - `inspect_tfrecord.py`: shows the framing and features of a TFRecord file.
 - `verify_tf_records.py`: decodes every output example with the Object Detection API's `TfExampleDecoder` and checks the result.
+- `make_example_figure.py`: writes one example with hand-placed boxes on a street image, reads it back and draws the example picture above. It needs no Waymo data.
 - `.gitignore`: ignores the generated `data/` folder.
 
 ## Operations & System Context

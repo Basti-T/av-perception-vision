@@ -26,6 +26,8 @@ visualization_exercise/
 ├── visualization.py          draws the two-panel figure and saves visualization.png
 ├── utils.py                  loads ground truth and predictions
 ├── visualization.png         generated figure (not in git, see Sources and terms of use)
+├── make_example_figure.py    draws the example picture below on any street image (no Waymo data)
+├── example_output.png        example picture made by make_example_figure.py
 ├── data/
 │   ├── ground_truth.json     one entry per image: filename, boxes, classes
 │   ├── predictions.json      one entry per image: filename, boxes, classes, scores
@@ -139,7 +141,9 @@ Then open `visualization.png` in the editor.
 
 **Example output:** the figure below is what `visualization.py` produces with no options. Each row is one image: ground truth on the left, predictions with score ≥ 0.5 on the right. Synthetic predictions are used, so the correct answer is known.
 
-![Example output of visualization.py: ground truth and predictions for six images](example_output.png)
+The picture below uses the same layout on a street image, with hand-placed ground truth and synthetic predictions. It is made by `make_example_figure.py` and contains no Waymo data.
+
+![Example of the visualization layout: ground truth (solid) and predictions (dashed, green correct, red wrong)](example_output.png)
 
 The figure has one row per image:
 
