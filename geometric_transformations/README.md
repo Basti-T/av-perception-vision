@@ -18,11 +18,11 @@ All three functions are in `augmentations.py`. Boxes use the `[y1, x1, y2, x2]` 
 - **`resize(image, boxes, target_size)`** scales the image to `(height, width)` with nearest-neighbour sampling. Each output pixel copies the input pixel at the scaled position. The boxes are multiplied by the same ratios as the image: `scale_y = new_height / height` and `scale_x = new_width / width`.
 - **`random_crop(image, boxes, classes, crop_size, min_area, rng)`** cuts a random window of `crop_size = (height, width)` from the image. Each box is moved into the crop and clipped to it. A box that has less than `min_area` pixels inside the crop is discarded, because too little of the object is visible to be a useful label. The function returns the cropped image, the kept boxes and their classes.
 
-The exercise tip suggests using the IoU of each box with the crop. This implementation uses the visible area in pixels instead, because the exercise defines the rule with `min_area`. For a box that is fully inside or fully outside the crop, both give the same decision.
+The exercise notes suggest using the IoU of each box with the crop. This implementation uses the visible area in pixels instead, because the rule is defined with `min_area`. For a box that is fully inside or fully outside the crop, both give the same decision.
 
-## A note on the course tip
+## A note on the x-coordinate tip
 
-The exercise says the horizontal flip "does not affect the x coordinates of the bounding boxes". That is not correct for a horizontal flip. A mirror changes x and keeps y, which is what `hflip` does, and the unit tests check it: flipping twice gives the original image and boxes.
+The exercise notes say the horizontal flip "does not affect the x coordinates of the bounding boxes". That is not correct for a horizontal flip. A mirror changes x and keeps y, which is what `hflip` does, and the unit tests check it: flipping twice gives the original image and boxes.
 
 ## Pictures
 

@@ -28,7 +28,7 @@ def create_mask(image: np.ndarray, color: tuple[int, int, int]) -> np.ndarray:
     """Return a binary mask of shape (H, W).
 
     A pixel gets 1 only when all three channels are strictly higher than the
-    threshold `color`, and 0 otherwise. This matches the course example, where
+    threshold `color`, and 0 otherwise. This matches the threshold example in the README, where
     the threshold (128, 128, 128) keeps bright pixels.
 
     Equal values count as "not higher", so a pixel exactly at the threshold gets 0.
