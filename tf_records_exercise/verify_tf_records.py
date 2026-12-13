@@ -7,7 +7,7 @@ Usage (see README.md for the PYTHONPATH setup):
 For every record it decodes the example with TfExampleDecoder, the same
 decoder the Object Detection API uses for training. It checks that the image
 decodes to the stored size, that the boxes are inside [0, 1] and not empty,
-and that the class ids are Waymo types. It prints counts per file.
+and that the class ids are dataset types. It prints counts per file.
 """
 
 import argparse
@@ -51,7 +51,7 @@ def check_file(path, decoder):
         assert ((gt_boxes >= 0) & (gt_boxes <= 1)).all(), "box coordinate outside [0, 1]"
         assert (gt_boxes[:, 2] > gt_boxes[:, 0]).all() and (gt_boxes[:, 3] > gt_boxes[:, 1]).all(), \
             "empty box"
-        assert set(gt_classes.tolist()) <= set(MAPPING), "class id is not a Waymo type"
+        assert set(gt_classes.tolist()) <= set(MAPPING), "class id is not a dataset type"
         assert image.shape[2] == 3, "image is not RGB"
 
         examples += 1

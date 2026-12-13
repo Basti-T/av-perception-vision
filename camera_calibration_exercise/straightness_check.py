@@ -2,9 +2,9 @@
 
 Usage (inside the venv from README.md):
 
-    MPLBACKEND=Agg python straightness_check.py -r ~/waymo_raw
+    MPLBACKEND=Agg python straightness_check.py -r ~/perception_raw
 
-The straight edges are chosen by hand in segments.json. Each one names a Waymo
+The straight edges are chosen by hand in segments.json. Each one names a dataset
 file, a frame index and a segment. The front image and calibration come from
 that frame. For each edge, the Canny edge pixels within 3 px of the segment are
 taken. In a distorted image they lie on a curve, so after undistortion they
@@ -131,7 +131,7 @@ def main(raw_dir, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("-r", "--raw-dir", default=str(Path.home() / "waymo_raw"), type=str)
+    parser.add_argument("-r", "--raw-dir", default=str(Path.home() / "perception_raw"), type=str)
     parser.add_argument("-o", "--output", default=str(OUTPUT_FILE), type=str)
     args = parser.parse_args()
     main(Path(args.raw_dir), Path(args.output))

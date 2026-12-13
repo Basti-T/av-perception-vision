@@ -1,10 +1,10 @@
-"""Convert Waymo Open Dataset frames into TFRecords for the TF Object Detection API.
+"""Convert driving dataset frames into TFRecords for the TF Object Detection API.
 
 Usage (inside the venv from README.md):
 
-    python create_tf_example.py -p /path/to/waymo/tfrecord -d data/processed
+    python create_tf_example.py -p /path/to/dataset/tfrecord -d data/processed
 
-Each input TFRecord (one Waymo file, for example `frames_with_maps.tfrecord`)
+Each input TFRecord (one dataset file, for example `frames_with_maps.tfrecord`)
 becomes one output TFRecord with the same name. Each frame in it becomes one
 tf.train.Example with the FRONT camera image and its 2D boxes.
 
@@ -33,7 +33,7 @@ from utils import (
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger(__name__)
 
-# Waymo label types -> class names. Type 0 (unknown) is not a class and is skipped.
+# Dataset label types -> class names. Type 0 (unknown) is not a class and is skipped.
 MAPPING = {1: "vehicle", 2: "pedestrian", 3: "sign", 4: "cyclist"}
 
 
@@ -44,7 +44,7 @@ def create_tf_example(filename, encoded_jpeg, annotations):
     args:
     - filename [str]: name of the image, for example "frames_0.jpg"
     - encoded_jpeg [bytes]: the JPEG bytes of the front camera image
-    - annotations [list]: Waymo Label protos with a box and a type
+    - annotations [list]: dataset Label protos with a box and a type
     returns:
     - tf_example [tf.train.Example], or None if no box is usable
     """
@@ -58,7 +58,7 @@ def create_tf_example(filename, encoded_jpeg, annotations):
         if class_id not in MAPPING:
             continue
 
-        # Waymo boxes are a center with a length (x) and a width (y).
+        # Dataset boxes are a center with a length (x) and a width (y).
         xmin = max(0.0, ann.box.center_x - 0.5 * ann.box.length)
         xmax = min(float(width), ann.box.center_x + 0.5 * ann.box.length)
         ymin = max(0.0, ann.box.center_y - 0.5 * ann.box.width)
@@ -95,7 +95,7 @@ def create_tf_example(filename, encoded_jpeg, annotations):
 
 def process_tfr(path, dest):
     """
-    Process one Waymo TFRecord into one Object Detection API TFRecord in dest.
+    Process one dataset TFRecord into one Object Detection API TFRecord in dest.
     """
     file_name = os.path.basename(path)
     stem = file_name.split(".")[0]  # "frames_with_maps.tfrecord" -> "frames_with_maps"
@@ -124,7 +124,7 @@ def process_tfr(path, dest):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("-p", "--path", required=True, type=str,
-                        help="Waymo Open dataset tf record")
+                        help="driving dataset tf record")
     parser.add_argument("-d", "--dest", default=str(Path(__file__).parent / "data" / "processed"),
                         type=str, help="folder for the output tf records")
     args = parser.parse_args()

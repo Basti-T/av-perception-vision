@@ -1,11 +1,11 @@
-"""Undistort camera images with the calibration that comes with the Waymo Open Dataset.
+"""Undistort camera images with the calibration that comes with the driving dataset.
 
 The camera model is the pinhole model with lens distortion:
 
     camera matrix K = [[f_u, 0, c_u], [0, f_v, c_v], [0, 0, 1]]
     distortion      = (k1, k2, p1, p2, k3), with the OpenCV definitions
 
-The Waymo frames store these values per camera as 9 numbers in this order:
+The dataset frames store these values per camera as 9 numbers in this order:
 f_u, f_v, c_u, c_v, k1, k2, p1, p2, k3. The intrinsics belong to the image
 size stored with the calibration (1920 x 1280 for the front camera), so the
 image must not be resized before undistorting it.
@@ -16,7 +16,7 @@ import numpy as np
 
 
 def camera_matrix_and_distortion(intrinsic):
-    """Return (K, dist) from the 9 Waymo intrinsic values."""
+    """Return (K, dist) from the 9 dataset intrinsic values."""
     f_u, f_v, c_u, c_v, k1, k2, p1, p2, k3 = intrinsic
     K = np.array([[f_u, 0.0, c_u], [0.0, f_v, c_v], [0.0, 0.0, 1.0]])
     dist = np.array([k1, k2, p1, p2, k3], dtype=np.float64)

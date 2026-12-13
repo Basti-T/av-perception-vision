@@ -1,4 +1,4 @@
-"""Helpers to read Waymo frames and to build tf.train.Example features."""
+"""Helpers to read dataset frames and to build tf.train.Example features."""
 
 import tensorflow.compat.v1 as tf
 from waymo_open_dataset import dataset_pb2 as open_dataset

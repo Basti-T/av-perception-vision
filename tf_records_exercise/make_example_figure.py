@@ -1,6 +1,6 @@
 """Write one example in the Object Detection API format, read it back and draw it.
 
-The image and boxes are hand-placed on a street image (no Waymo data). The record
+The image and boxes are hand-placed on a street image (no dataset data). The record
 uses the same feature names as create_tf_example.py, so the figure shows what the
 stored example contains.
 
@@ -26,7 +26,7 @@ from PIL import Image  # noqa: E402
 
 OUT_PATH = Path(__file__).parent / "example_output.png"
 
-# Waymo-style class names and label ids used by the Object Detection API format.
+# dataset-style class names and label ids used by the Object Detection API format.
 CLASS_IDS = {"Vehicle": 1, "Pedestrian": 2, "Sign": 3}
 COLORS = {1: "tab:blue", 2: "tab:orange", 3: "tab:purple"}
 

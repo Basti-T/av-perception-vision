@@ -2,11 +2,11 @@
 
 ## In short
 
-- **What it does:** removes the bending that a camera lens adds to a picture, using the calibration values stored with each Waymo frame.
+- **What it does:** removes the bending that a camera lens adds to a picture, using the calibration values stored with each dataset frame.
 - **Why it matters for self-driving cars:** the car uses the position of objects in the picture to judge lanes and distances. A bent picture gives wrong positions, and sensors that are misaligned after a repair give wrong results too.
 - **Status: foundation knowledge, used in production.** Lens correction is a standard step. The chessboard method used to find calibration values is classic. Fleets rely on stored calibration values and check them after repairs.
 
-This folder shows what camera calibration does, using real front-camera images from the Waymo Open Dataset. Each frame in the dataset stores the calibration of its cameras, so we use those values to remove the lens distortion from the images.
+This folder shows what camera calibration does, using real front-camera images from the driving dataset. Each frame in the dataset stores the calibration of its cameras, so we use those values to remove the lens distortion from the images.
 
 ## Scope of this exercise
 
@@ -31,7 +31,7 @@ Both need to be right before the vehicle drives. Calibration can also drift afte
 
 ## What the dataset gives us
 
-Each Waymo frame contains `context.camera_calibrations`, one entry per camera. For the front camera, the intrinsic values are 9 numbers in this order:
+Each dataset frame contains `context.camera_calibrations`, one entry per camera. For the front camera, the intrinsic values are 9 numbers in this order:
 
 | Value | Meaning |
 | --- | --- |
@@ -40,7 +40,7 @@ Each Waymo frame contains `context.camera_calibrations`, one entry per camera. F
 | `k1`, `k2`, `k3` | radial distortion |
 | `p1`, `p2` | tangential distortion |
 
-They follow the OpenCV definitions, as documented in the Waymo source code (`waymo_open_dataset/v2/perception/context.py`). The values belong to the image size stored with the calibration, 1920 × 1280 for the front camera, so the image must not be resized before undistorting.
+They follow the OpenCV definitions, as documented in the dataset source code (`waymo_open_dataset/v2/perception/context.py`). The values belong to the image size stored with the calibration, 1920 × 1280 for the front camera, so the image must not be resized before undistorting.
 
 For the sample frame used here, the values are:
 
@@ -55,28 +55,28 @@ The large `k2` value is the reason the image bends at the edges.
   - `camera_matrix_and_distortion()` turns the 9 numbers into the camera matrix `K` and the distortion vector.
   - `cal_undistort()` removes the distortion with `cv2.undistort`. The output has the same size, so pixels can be compared directly.
   - `distortion_field()` and `distortion_shift()` measure how far the lens moves points, in pixels, over the image.
-- `make_figures.py` reads the first frame of a Waymo TFRecord, takes the front image and its calibration from the same frame, and saves `before_after.png`.
+- `make_figures.py` reads the first frame of a dataset TFRecord, takes the front image and its calibration from the same frame, and saves `before_after.png`.
 - `straightness_check.py` (Task 2) measures how straight the hand-chosen edges in `segments.json` are, with no distortion, with the dataset values, and at the best grid value. It saves `straightness_check.png`, which is now replaced by the simulated figure (see below).
-- `make_synthetic_figures.py` makes `before_after.png` and `straightness_check.png` from any street image, using a simulated lens with known parameters. It needs no Waymo data: `python make_synthetic_figures.py --image path/to/street.jpeg`.
+- `make_synthetic_figures.py` makes `before_after.png` and `straightness_check.png` from any street image, using a simulated lens with known parameters. It needs no dataset data: `python make_synthetic_figures.py --image path/to/street.jpeg`.
 
 ## How to run
 
-The Waymo protos and OpenCV are needed. Use the same venv as `tf_records_exercise/` (see `tf_records_exercise/README.md`, section 3.1), with OpenCV installed:
+The dataset protos and OpenCV are needed. Use the same venv as `tf_records_exercise/` (see `tf_records_exercise/README.md`, section 3.1), with OpenCV installed:
 
 ```bash
 ~/.venvs/tfrec/bin/pip install opencv-python-headless matplotlib
 cd camera_calibration_exercise
 export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
-MPLBACKEND=Agg ~/.venvs/tfrec/bin/python make_figures.py -f ~/waymo_raw/frames_with_maps.tfrecord
+MPLBACKEND=Agg ~/.venvs/tfrec/bin/python make_figures.py -f ~/perception_raw/frames_with_maps.tfrecord
 ```
 
 The raw files come from `visualization_exercise/README.md`, Step 2.
 
 ## Result
 
-On the front camera of the sample frame, the lens moves points by 3.8 px on average, and up to 32.6 px at the corners. These numbers come from the Waymo sample frame, which is not in this repository.
+On the front camera of the sample frame, the lens moves points by 3.8 px on average, and up to 32.6 px at the corners. These numbers come from the dataset sample frame, which is not in this repository.
 
-The picture below is a simulated lens with the parameters above, applied to a street image. It is not the Waymo sample frame, so it shows the same effect but not the same numbers. It is made by `make_synthetic_figures.py`.
+The picture below is a simulated lens with the parameters above, applied to a street image. It is not the dataset sample frame, so it shows the same effect but not the same numbers. It is made by `make_synthetic_figures.py`.
 
 ![Simulated lens: the captured image and the image after undistortion](before_after.png)
 
@@ -98,12 +98,12 @@ The task has two parts.
 1. **Measure whether the dataset calibration straightens real edges.** Straight edges in the world should be straight in the undistorted image. We measure how straight they are with and without the distortion.
 2. **Try to estimate the distortion from the image, without a chessboard.** Search for the (k1, k2) that makes the edges straightest.
 
-**Method.** We use four front-camera frames from three Waymo files. Each frame's image and calibration come from the same frame. The frames are 1920 × 1280 or 3040 × 2804, so the lens moves points by different amounts. The edges were chosen by hand from long line candidates that the computer found. They are road markings, building and bridge edges, and a tower leg, and most lie near the image corners, where the distortion is largest. Each edge's pixels come from a Canny edge map, within 3 px of the chosen segment. The straightness of an edge is the ratio of its spread across the best-fit line to its spread along it. 0 means perfectly straight.
+**Method.** We use four front-camera frames from three dataset files. Each frame's image and calibration come from the same frame. The frames are 1920 × 1280 or 3040 × 2804, so the lens moves points by different amounts. The edges were chosen by hand from long line candidates that the computer found. They are road markings, building and bridge edges, and a tower leg, and most lie near the image corners, where the distortion is largest. Each edge's pixels come from a Canny edge map, within 3 px of the chosen segment. The straightness of an edge is the ratio of its spread across the best-fit line to its spread along it. 0 means perfectly straight.
 
 Run it with:
 
 ```bash
-MPLBACKEND=Agg ~/.venvs/tfrec/bin/python straightness_check.py -r ~/waymo_raw
+MPLBACKEND=Agg ~/.venvs/tfrec/bin/python straightness_check.py -r ~/perception_raw
 ```
 
 **Result (12 edges).**
@@ -132,7 +132,7 @@ The dataset values make 9 of the 12 edges straighter. Three edges get slightly w
 
 **What it does not show.** The estimate is not done, and some edges disagree with the dataset values. A cleaner test needs edges chosen with more care, sub-pixel edge localisation, and more frames.
 
-The picture below illustrates the same idea with a simulated lens and a known answer. Straight world lines (red) curve in the captured image, and they are straight again after undistortion (green). The Waymo frames and the 12 edges of the check above are not in this repository, so the picture does not show them.
+The picture below illustrates the same idea with a simulated lens and a known answer. Straight world lines (red) curve in the captured image, and they are straight again after undistortion (green). The dataset frames and the 12 edges of the check above are not in this repository, so the picture does not show them.
 
 ![Simulated straight-line test: lines curve in the captured image and are straight after undistortion](straightness_check.png)
 

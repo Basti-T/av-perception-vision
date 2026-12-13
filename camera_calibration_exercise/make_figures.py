@@ -2,9 +2,9 @@
 
 Usage (inside the venv from README.md):
 
-    MPLBACKEND=Agg python make_figures.py -f ~/waymo_raw/frames_with_maps.tfrecord
+    MPLBACKEND=Agg python make_figures.py -f ~/perception_raw/frames_with_maps.tfrecord
 
-Reads the first frame of a Waymo TFRecord, takes the FRONT camera image and
+Reads the first frame of a dataset TFRecord, takes the FRONT camera image and
 its calibration from the same frame, undistorts it, and saves the comparison
 as before_after.png. It also prints how far the lens moves points at the edges.
 """
@@ -77,7 +77,7 @@ def make_figure(image, K, dist, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("-f", "--file", required=True, type=str,
-                        help="Waymo Open dataset tf record, for example frames_with_maps.tfrecord")
+                        help="driving dataset tf record, for example frames_with_maps.tfrecord")
     parser.add_argument("-i", "--index", default=0, type=int, help="frame index in the file")
     parser.add_argument("-o", "--output", default=str(OUTPUT_FILE), type=str)
     args = parser.parse_args()

@@ -8,25 +8,25 @@
 
 Draw color-coded ground truth bounding boxes on several images in a single figure, with the class name next to each box. As the optional extension, show the predictions next to the ground truth and mark each prediction as correct or wrong.
 
-The images and labels come from the Waymo Open Dataset sample files in the `tutorial/` folder of the [waymo-open-dataset](https://github.com/waymo-research/waymo-open-dataset) repository. The data consists of the front camera images of 6 frames, with 2D boxes from `projected_lidar_labels`.
+The images and labels come from the driving dataset sample files in the `tutorial/` folder of the public dataset repository. The data consists of the front camera images of 6 frames, with 2D boxes from `projected_lidar_labels`.
 
 The predictions are **synthetic**. They are made from the ground truth by controlled changes (see Step 3), not by a real detector. This makes the correct answer known, so the figure can be checked.
 
-Reproducing this takes about 5 minutes, needs no Waymo account, and needs no GPU.
+Reproducing this takes about 5 minutes, needs no dataset account, and needs no GPU.
 
-**The pictures are not in the repository.** The Waymo images, the generated `data/` folder and `visualization.png` are not committed. Each person has to create them locally by following Step 2 (download the sample files) and Step 3 (build the data), then Step 5 (make the figure). Do not copy the images from someone else's machine.
+**The pictures are not in the repository.** The dataset images, the generated `data/` folder and `visualization.png` are not committed. Each person has to create them locally by following Step 2 (download the sample files) and Step 3 (build the data), then Step 5 (make the figure). Do not copy the images from someone else's machine.
 
 ## Contents
 
 ```
 visualization_exercise/
-├── prepare_data.py           builds data/ground_truth.json and data/images/ from the raw Waymo files
+├── prepare_data.py           builds data/ground_truth.json and data/images/ from the raw dataset files
 ├── generate_predictions.py   builds data/predictions.json from the ground truth (synthetic)
 ├── matching.py               IoU and matching of predictions to ground truth
 ├── visualization.py          draws the two-panel figure and saves visualization.png
 ├── utils.py                  loads ground truth and predictions
 ├── visualization.png         generated figure (not in git, see Sources and terms of use)
-├── make_example_figure.py    draws the example picture below on any street image (no Waymo data)
+├── make_example_figure.py    draws the example picture below on any street image (no dataset data)
 ├── example_output.png        example picture made by make_example_figure.py
 ├── data/
 │   ├── ground_truth.json     one entry per image: filename, boxes, classes
@@ -35,11 +35,11 @@ visualization_exercise/
 └── README.md
 ```
 
-Box format: `[y1, x1, y2, x2]` in pixels, with `(x1, y1)` the top-left and `(x2, y2)` the bottom-right corner. Classes are Waymo label types: `1` Vehicle, `2` Pedestrian, `3` Sign, `4` Cyclist.
+Box format: `[y1, x1, y2, x2]` in pixels, with `(x1, y1)` the top-left and `(x2, y2)` the bottom-right corner. Classes are dataset label types: `1` Vehicle, `2` Pedestrian, `3` Sign, `4` Cyclist.
 
 ## Step 1: Python environment
 
-The Waymo protobufs are needed only by `prepare_data.py`. TensorFlow is not needed. Run these commands from any folder. Tested with Python 3.14.2 on Linux.
+The dataset protobufs are needed only by `prepare_data.py`. TensorFlow is not needed. Run these commands from any folder. Tested with Python 3.14.2 on Linux.
 
 ```bash
 python3 -m venv ~/.venvs/waymo
@@ -64,7 +64,7 @@ The `--no-deps` flag is needed. Without it, pip installs TensorFlow 2.13, which 
 These three files are the input for `prepare_data.py`. Total size is about 35 MB. No account is needed.
 
 ```bash
-mkdir -p ~/waymo_raw && cd ~/waymo_raw
+mkdir -p ~/perception_raw && cd ~/perception_raw
 BASE=https://raw.githubusercontent.com/waymo-research/waymo-open-dataset/master/tutorial
 curl -sSLO "$BASE/frames"
 curl -sSLO "$BASE/frames_with_maps.tfrecord"
@@ -76,7 +76,7 @@ The file `frames` has no extension. This is correct.
 Check the sizes. They should be about 8.6 MB, 18.4 MB and 8.9 MB:
 
 ```bash
-ls -l ~/waymo_raw
+ls -l ~/perception_raw
 ```
 
 ## Step 3: Build the data
@@ -85,7 +85,7 @@ ls -l ~/waymo_raw
 
 ```bash
 cd visualization_exercise
-~/.venvs/waymo/bin/python prepare_data.py ~/waymo_raw
+~/.venvs/waymo/bin/python prepare_data.py ~/perception_raw
 ~/.venvs/waymo/bin/python generate_predictions.py
 ```
 
@@ -141,7 +141,7 @@ Then open `visualization.png` in the editor.
 
 **Example output:** the figure below is what `visualization.py` produces with no options. Each row is one image: ground truth on the left, predictions with score ≥ 0.5 on the right. Synthetic predictions are used, so the correct answer is known.
 
-The picture below uses the same layout on a street image, with hand-placed ground truth and synthetic predictions. It is made by `make_example_figure.py` and contains no Waymo data.
+The picture below uses the same layout on a street image, with hand-placed ground truth and synthetic predictions. It is made by `make_example_figure.py` and contains no dataset data.
 
 ![Example of the visualization layout: ground truth (solid) and predictions (dashed, green correct, red wrong)](example_output.png)
 
@@ -155,22 +155,22 @@ The labels use short names (`Veh`, `Ped`, `Sign`, `Cyc`). The legend uses the fu
 ## Troubleshooting
 
 - **Import of `waymo_open_dataset` fails or the protobufs raise an error on import**: the protobuf version is probably too new for the generated code. Reinstall `protobuf==3.20.3` as in Step 1. Newer versions were not tested.
-- **`FileNotFoundError` in `prepare_data.py`**: the three files from Step 2 are not in the folder given as argument. Check with `ls ~/waymo_raw`.
+- **`FileNotFoundError` in `prepare_data.py`**: the three files from Step 2 are not in the folder given as argument. Check with `ls ~/perception_raw`.
 - **`FileNotFoundError` in `generate_predictions.py`**: run `prepare_data.py` first, so that `data/ground_truth.json` and the images exist.
 - **No window appears in `visualization.py`**: use `MPLBACKEND=Agg` as shown in Step 5.
 
 ## Sources and terms of use
 
-- **Images and ground truth:** taken from the sample files in the `tutorial/` folder of [waymo-research/waymo-open-dataset](https://github.com/waymo-research/waymo-open-dataset). These files are Waymo Open Dataset data and are licensed under the **Waymo Dataset License Agreement for Non-Commercial Use (August 2019)**, see [waymo.com/open/terms](https://waymo.com/open/terms/). Read those terms before you reuse or redistribute the data or any figure that shows it.
-- **Upstream code:** the waymo-open-dataset code repository is licensed under Apache License 2.0. That license covers the code only, not the dataset. The scripts in this folder do not copy code from that repository. They use the `waymo-open-dataset-tf-2-12-0` package for the protobuf definitions.
-- **Citation:** the Waymo repository asks for a citation of the dataset in publications. For the Perception dataset, see the citation in the [waymo-open-dataset README](https://github.com/waymo-research/waymo-open-dataset#citation).
+- **Images and ground truth:** taken from the public sample files of the dataset, downloaded in Step 2. These files are dataset data and are licensed under the dataset's Non-Commercial Use license (August 2019). Read its terms on the dataset's official site before you reuse or redistribute the data or any figure that shows it.
+- **Upstream code:** the protobuf definitions come from the dataset's public code repository, which is licensed under Apache License 2.0. That license covers the code only, not the dataset. The scripts in this folder do not copy code from that repository. They use the `waymo-open-dataset-tf-2-12-0` package for the protobuf definitions.
+- **Citation:** the dataset's publishers ask for a citation of the dataset in publications. For the Perception dataset, see the citation on the dataset's official page.
 - **Predictions:** synthetic, generated by `generate_predictions.py` from the ground truth. They are not output from a real model.
-- **Figure:** `visualization.png` shows Waymo images with the ground truth and synthetic predictions drawn on them. It is not included in the repository and is generated locally by `visualization.py`. It is a check of the visualization and the matching logic, not a benchmark result.
+- **Figure:** `visualization.png` shows dataset images with the ground truth and synthetic predictions drawn on them. It is not included in the repository and is generated locally by `visualization.py`. It is a check of the visualization and the matching logic, not a benchmark result.
 - **Code:** the scripts in this folder are part of the course repository. The repository currently has no license file, so no license is stated for the code.
 
 ## Notes and limitations
 
-- The ground truth boxes are the projections of Waymo's LiDAR-synced 3D boxes into the image, not hand-drawn 2D annotations. Boxes of objects at the image edge or under occlusion may be less exact.
+- The ground truth boxes are the projections of the dataset's LiDAR-synced 3D boxes into the image, not hand-drawn 2D annotations. Boxes of objects at the image edge or under occlusion may be less exact.
 - No filtering is applied to the ground truth. Every label of the front camera is drawn, including very small and distant objects. This is why frames with many objects look crowded.
 - The predictions are synthetic. The metrics in the figure show how the matching works, not how good a detector is.
 - The exercise expects 20 observations. This data set has 6, which is enough to test the visualization.

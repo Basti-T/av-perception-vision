@@ -24,9 +24,9 @@ The repository is built step by step. Each topic gets its own folder with code, 
 | Folder | Status | Description |
 | --- | --- | --- |
 | [`detection_metrics/`](detection_metrics/) | done | IoU, precision and recall for bounding box predictions, with unit tests on a hand-made dataset |
-| [`visualization_exercise/`](visualization_exercise/) | done | Draws ground truth boxes and synthetic predictions (marked correct or wrong) on Waymo sample frames. The images are not in the repository; each person generates them locally by following the folder README |
-| [`color_thresholding/`](color_thresholding/) | done | RGB color thresholding into binary masks, and channel-wise mean, standard deviation and histograms for a set of images. Includes unit tests, 14 synthetic street scenes (generated with Gemini, not Waymo data) and an operations context on where fixed color rules fail |
-| [`tf_records_exercise/`](tf_records_exercise/) | done | Converts Waymo frames into TFRecords in the TensorFlow Object Detection API format, and explains the TFRecord format. The output is checked with the Object Detection API decoder. The data is not in the repository; each person builds it locally |
+| [`visualization_exercise/`](visualization_exercise/) | done | Draws ground truth boxes and synthetic predictions (marked correct or wrong) on dataset sample frames. The images are not in the repository; each person generates them locally by following the folder README |
+| [`color_thresholding/`](color_thresholding/) | done | RGB color thresholding into binary masks, and channel-wise mean, standard deviation and histograms for a set of images. Includes unit tests, 14 synthetic street scenes (generated with Gemini, not dataset data) and an operations context on where fixed color rules fail |
+| [`tf_records_exercise/`](tf_records_exercise/) | done | Converts dataset frames into TFRecords in the TensorFlow Object Detection API format, and explains the TFRecord format. The output is checked with the Object Detection API decoder. The data is not in the repository; each person builds it locally |
 
 ## Gallery
 
@@ -54,7 +54,7 @@ One picture from each folder, to show what the project produces.
 
 ## Roadmap
 
-- Read and inspect TFRecord files from the Waymo Open Dataset
+- Read and inspect TFRecord files from the driving dataset
 - Build the camera calibration and undistortion steps from scratch
 - Train a classifier on traffic sign images, using our own data taken from the dataset
 

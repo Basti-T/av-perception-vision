@@ -2,7 +2,7 @@
 
 The ground truth boxes and the predictions are placed by hand on the image, so the
 correct answer is known. This shows the same layout as visualization.py, without
-any Waymo data.
+any dataset data.
 
 Run from this folder:
     python make_example_figure.py --image path/to/street.jpeg

@@ -23,7 +23,7 @@ from matplotlib.image import imread
 from matching import match_predictions
 from utils import DATA_DIR, get_data, get_predictions
 
-# Class ids as used by Waymo's label_pb2.Label.Type.
+# Class ids as used by the dataset's label_pb2.Label.Type.
 CLASS_NAMES = {1: "Vehicle", 2: "Pedestrian", 3: "Sign", 4: "Cyclist"}
 # Short names for the text next to each box.
 CLASS_ABBREVIATIONS = {1: "Veh", 2: "Ped", 3: "Sign", 4: "Cyc"}

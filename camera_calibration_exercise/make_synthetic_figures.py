@@ -2,7 +2,7 @@
 
 The image is treated as the straight-world picture. A lens with the distortion
 D below is simulated by warping it, so the correct answer is known and the
-result can be checked. This does not use a Waymo camera or its calibration.
+result can be checked. This does not use a dataset camera or its calibration.
 
 Run from this folder:
     python make_synthetic_figures.py --image path/to/street.jpeg
