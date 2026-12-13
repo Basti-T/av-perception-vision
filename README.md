@@ -28,6 +28,30 @@ The repository is built step by step. Each topic gets its own folder with code, 
 | [`color_thresholding/`](color_thresholding/) | done | RGB color thresholding into binary masks, and channel-wise mean, standard deviation and histograms for a set of images. Includes unit tests, 14 synthetic street scenes (generated with Gemini, not Waymo data) and an operations context on where fixed color rules fail |
 | [`tf_records_exercise/`](tf_records_exercise/) | done | Converts Waymo frames into TFRecords in the TensorFlow Object Detection API format, and explains the TFRecord format. The output is checked with the Object Detection API decoder. The data is not in the repository; each person builds it locally |
 
+## Gallery
+
+One picture from each folder, to show what the project produces.
+
+**Detection metrics.** Blue boxes are correct detections, red boxes are false alarms, and dashed green boxes are the real objects. A missed object is labeled "missed".
+
+![Detection metrics results on three test images](detection_metrics/figures/test_results.png)
+
+**Visualization.** Real labels and synthetic predictions drawn on the same camera frames, so a reviewer can see where they agree.
+
+![Example visualization output](visualization_exercise/example_output.png)
+
+**Color thresholding.** A simple color rule on a rainy night scene. It selects the wet-road reflections and glare, and misses the red traffic lights.
+
+![Color mask on a rainy night scene](color_thresholding/figures/mask_night_rain_urban_red_lights_reflections.png)
+
+**TFRecords.** One converted training example, with the image and its labels, in the format the detector training reads.
+
+![Example TFRecord output](tf_records_exercise/example_output.png)
+
+**Camera calibration.** The same scene before and after the lens correction, using the calibration values stored with the Waymo frame.
+
+![Camera image before and after undistortion](camera_calibration_exercise/before_after.png)
+
 ## Roadmap
 
 - Read and inspect TFRecord files from the Waymo Open Dataset
@@ -41,3 +65,12 @@ The repository is built step by step. Each topic gets its own folder with code, 
 - TensorFlow, once the ML algorithm projects start
 
 Each folder lists its own requirements in its README.
+
+## Operations & System Context
+
+- **SAE level and feature:** nothing in this repository runs in a vehicle. It covers the basics behind the perception of Level 2 and higher systems: cameras, calibration, detection, measurement and review. Level 1 and 2 driver assistance uses the simpler parts, such as lane lines and fixed color or brightness checks. Level 3 and 4 systems depend on trained detectors, fused with lidar and radar, and on evidence that the detectors work in the stated operating domain.
+- **Operational design domain (ODD):** the projects use a few sample frames and synthetic scenes. They show how each method works and where it fails, not how well a product performs. Any claim about a real ODD needs test data that covers that ODD.
+- **Compute and hardware:** most projects run on a laptop or a Codespace in seconds. The heavy work is data preparation and training. In a real fleet, the simple checks can run in the vehicle or at the depot, while detector training and evaluation run on servers.
+- **SOTIF and failure modes:** each project lists its own limits. The common pattern is that a simple rule or a small test set looks fine until the conditions change. Night, rain, fog, snow, a shifted camera or a mislabeled frame each cause errors that do not announce themselves. For operations, the useful question is what the team checks, how often, and what triggers a warning or a handover when a check fails.
+
+For an operations manager, the most useful reading order is: calibration (is the camera right?), color thresholding (what do the conditions look like?), detection metrics (how good is the detector, and where?), and visualization (what does a reviewer see?).
