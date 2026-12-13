@@ -21,7 +21,7 @@ This exercise covers two basics of image processing: selecting pixels by color t
 ## Design choices
 
 - **"Higher" means all channels.** The task asks for a mask where the pixel is higher than the threshold. A pixel is selected only when R, G and B are all above the threshold. The course example, with (128, 128, 128), selects bright pixels only. A consequence is that saturated colors such as red or green fail the test, because at least one of their channels is low. This is the reason red traffic lights are not in the mask (see the results below).
-- **Images come from a folder argument.** The scripts take `--image-dir`, so the code works with any folder of RGB images. The folder `sample_images/` holds 14 synthetic street scenes generated with Gemini, not dataset data. Their file names give the time, weather and setting, for example `night_rain_urban_red_lights_reflections.jpeg`.
+- **Images come from a folder argument.** The scripts take `--image-dir`, so the code works with any folder of RGB images. The folder `../sample_images/` holds 14 synthetic street scenes generated with Gemini, not dataset data. Their file names give the time, weather and setting, for example `night_rain_urban_red_lights_reflections.jpeg`.
 - **Standard deviation is pooled over all pixels.** `calculate_mean_std` measures the spread of every pixel in the set, so differences between images count toward the spread.
 - **Headless-safe plots.** Without a display, the figures are drawn with the `Agg` backend. Use `--save-dir` to write PNG files.
 
@@ -32,8 +32,8 @@ Use any Python 3 environment with numpy, Pillow and matplotlib installed.
 ```bash
 cd color_thresholding
 python -m unittest -v test_color_thresholding     # unit tests
-python masking.py --image-dir sample_images --threshold 128 128 128
-python statistics.py --image-dir sample_images
+python masking.py --image-dir ../sample_images --threshold 128 128 128
+python statistics.py --image-dir ../sample_images
 ```
 
 Add `--save-dir <folder>` to either script to save the figures instead of opening windows. To use your own images, point `--image-dir` at your folder.
