@@ -27,6 +27,7 @@ The repository is built step by step. Each topic gets its own folder with code, 
 | [`visualization_exercise/`](visualization_exercise/) | done | Draws ground truth boxes (hand-placed on three street images) and synthetic predictions, marked correct, false alarm or missed, on the same image |
 | [`camera_calibration_exercise/`](camera_calibration_exercise/) | done | Undistorts a street image with a simulated lens of known settings, and estimates the distortion from straight lines, with the true answer for comparison |
 | [`color_thresholding/`](color_thresholding/) | done | RGB color thresholding into binary masks, and channel-wise mean, standard deviation and histograms for a set of images. Includes unit tests, 14 synthetic street scenes (generated with Gemini, not dataset data) and an operations context on where fixed color rules fail |
+| [`geometric_transformations/`](geometric_transformations/) | done | Horizontal flip, resize and random crop of a street image, with the bounding boxes moved together, and a note on where a wrong box or a wrong flip teaches the wrong thing |
 | [`tf_records_exercise/`](tf_records_exercise/) | done | Converts the annotated street images into TFRecords in the TensorFlow Object Detection API format, explains the TFRecord format, and checks the output with the API's decoder |
 
 ## Gallery
