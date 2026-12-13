@@ -1,4 +1,4 @@
-"""Estimate the lens distortion from straight lines (Task 2), with a known answer.
+"""Estimate the lens distortion from straight lines, with a known answer.
 
 A straight line in the world looks curved in an image taken through a lens with
 distortion. Undistorting the points should make the line straight again. This
