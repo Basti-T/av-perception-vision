@@ -55,6 +55,24 @@ What the mask shows on `night_rain_urban_red_lights_reflections`:
 
 This is the point of the exercise. A fixed color threshold cannot tell a traffic light from a reflection on a wet road, and it cannot pick out one color reliably. A detector has to learn these cues from data.
 
+### Example figures
+
+Night, rain, red traffic lights. The mask selects the wet-road reflections and glare, and the red lights are missed:
+
+![Mask on a rainy night scene](figures/mask_night_rain_urban_red_lights_reflections.png)
+
+Day, snow, school bus and stop sign. The threshold keeps most of the snowy road and the white sky, so the mask is large but not useful for finding objects:
+
+![Mask on a snowy day scene](figures/mask_day_snow_residential_school_bus_stop_sign.png)
+
+Pixel value distribution over all 14 scenes. The red, green and blue curves peak at different brightness levels, and the peaks near 200 to 230 come from the bright scenes such as snow and fog:
+
+![Channel histogram over all 14 scenes](figures/channel_histogram.png)
+
+## Why it matters for operations
+
+Cameras are the sensor that a depot or operations team can most easily check by eye. Simple color and brightness rules give a quick, explainable check on whether a camera sees what it should, for example after a windscreen replacement or a sensor change. The statistics show what "normal" looks like for a site, so a sudden change in brightness or color can point to dirt, glare, a wrong exposure setting or a damaged lens. The mask results show where a rule of this kind fails in bad weather. For an operations manager, that is the reason to ask for a detector with known limits, and a clear list of the conditions in which it is not trusted.
+
 ## Operations & System Context
 
 - **SAE level and feature:** SAE level 0 to 2 only. Simple color rules are used in driver assistance for things like a brightness or color check. They are not the main way a Level 3 or Level 4 system finds traffic lights or signs, which use trained neural networks on camera images, with lidar and radar for depth.
